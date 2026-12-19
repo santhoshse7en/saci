@@ -1,0 +1,80 @@
+// Catalogue data API: the one gate in front of data/cat (Pages Function functions/data/cat and pipeline/serve.mjs).
+// The raw shards (all records of one kind in 64–128 files) and the full browse lists are never served to clients:
+// a request gets one record (/data/cat/r/<kind>/<id>.json) or one page of one list (/data/cat/list?…). Bulk copying
+// then costs one request per record or per 60 rows, which the per-client rate limit and the bot screen slow down.
+// Public pages stay scrapable one at a time by design; this protects the dataset as a whole, not any single page.
+// site/assets/catalog.js is the client. The edge resolver (lib/routes.mjs) reads shards through env.ASSETS, not here.
+
+export const PER = 60, KINDS = ['films', 'actors', 'directors', 'companies'], RECORD_KINDS = ['films', 'people', 'companies'];
+export const LIMIT = { window: 60_000, max: 240 }; // per client per isolate: a reader opens a few records a minute
+
+// Automation libraries and headless browsers. Search crawlers are allowed (the catalogue templates are noindex anyway).
+const BOT = /\b(curl|wget|python|aiohttp|httpx|scrapy|go-http-client|okhttp|java\/|libwww|httpclient|node-fetch|axios|undici|got\/|headlesschrome|phantomjs|puppeteer|playwright|selenium|colly|crawler|spider|scrap)/i;
+const SEARCH = /\b(googlebot|bingbot|duckduckbot|applebot|yandexbot|baiduspider)\b/i;
+
+const norm = s => String(s ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+// Who may read: a same-origin fetch from a SACI page (Sec-Fetch-Site, else Referer) by a browser-like client.
+// Returns null (allowed) or the reason for a 403. Headers can be forged; this screens out default scraping tools.
+export function screen(headers, host) {
+  const ua = headers.get('user-agent') ?? '';
+  if (!ua) return 'no-user-agent';
+  if (BOT.test(ua) && !SEARCH.test(ua)) return 'automation-user-agent';
+  const site = headers.get('sec-fetch-site');
+  if (site) return site === 'same-origin' ? null : 'cross-site';
+  const ref = headers.get('referer');
+  try { return ref && new URL(ref).host === host ? null : 'no-referer'; } catch { return 'no-referer'; }
+}
+
+// Fixed-window counter per client key. State lives in one isolate, so it throttles a heavy client on one edge
+// location; the Cloudflare rate-limiting rule in docs/OPERATIONS.md is the account-wide limit.
+export function limiter({ window, max } = LIMIT, now = () => Date.now()) {
+  const hits = new Map();
+  return key => {
+    const t = now(), h = hits.get(key);
+    if (!h || t - h.start >= window) { if (hits.size > 10_000) hits.clear(); hits.set(key, { start: t, n: 1 }); return 0; }
+    h.n++; return h.n > max ? Math.ceil((h.start + window - t) / 1000) : 0;
+  };
+}
+
+// One page of a browse list. rows: lists/<ind>-<kind>.json. Same filters and sorts the browse page offers.
+// Films: [id, title, poster, year, date, genres, saci, status]; people and studios: [id, name, pic, n, y0, y1, saci].
+export function listPage(rows, { kind, q = '', sort = '', y = 0, p = 1 }) {
+  const words = norm(q).split(' ').filter(Boolean), film = kind === 'films';
+  if (words.length) rows = rows.filter(r => { const n = norm(r[1]); return words.every(w => n.includes(w)); });
+  if (film && y) rows = rows.filter(r => r[3] === y && (!r[7] || r[7] === 'Released')); // a year is its releases (as /releases)
+  if (film) { if (sort === 'old') rows = rows.slice().reverse(); else if (sort === 'az') rows = rows.slice().sort((a, b) => a[1].localeCompare(b[1])); }
+  else if (sort === 'az') rows = rows.slice().sort((a, b) => a[1].localeCompare(b[1]));
+  else if (sort === 'recent') rows = rows.slice().sort((a, b) => (b[5] ?? 0) - (a[5] ?? 0) || b[3] - a[3]);
+  const pages = Math.max(1, Math.ceil(rows.length / PER)), page = Math.min(Math.max(1, p | 0), pages);
+  return { total: rows.length, page, pages, per: PER, rows: rows.slice((page - 1) * PER, page * PER) };
+}
+
+const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': status === 200 ? 'private, max-age=3600' : 'no-store', 'x-robots-tag': 'noindex', ...extra } });
+
+// Handle one /data/cat request. io.asset(path) -> Promise<object|null> reads an export file (bypassing this gate);
+// io.log(event) records a refusal for monitoring. Returns a Response, or null when the path is not ours.
+export async function handle(request, io, allow) {
+  const u = new URL(request.url), p = u.pathname;
+  if (!p.startsWith('/data/cat/')) return null;
+  const why = screen(request.headers, u.host);
+  if (why) { io.log?.({ event: 'catalogue_refused', why, path: p }); return json({ error: 'Not available' }, 403); }
+  const wait = allow(request.headers.get('cf-connecting-ip') ?? request.headers.get('x-forwarded-for') ?? 'local');
+  if (wait) { io.log?.({ event: 'catalogue_throttled', path: p }); return json({ error: 'Too many requests' }, 429, { 'retry-after': String(wait) }); }
+  const meta = await io.asset('/data/cat/meta.json');
+  if (!meta) return json({ error: 'Catalogue missing' }, 503);
+  if (p === '/data/cat/meta.json') return json({ industries: meta.industries, counts: meta.counts, totals: meta.totals, snapshot: meta.snapshot, source: meta.source });
+  const rec = p.match(/^\/data\/cat\/r\/(films|people|companies)\/(\d{1,9})\.json$/);
+  if (rec) {
+    const [, kind, id] = rec, n = meta.shards?.[kind]; if (!n) return json({ error: 'Not found' }, 404);
+    const r = (await io.asset(`/data/cat/${kind}/${Number(id) % n}.json`))?.[id];
+    return r ? json(r) : json({ error: 'Not found' }, 404);
+  }
+  if (p === '/data/cat/list') {
+    const q = u.searchParams, ind = q.get('ind') ?? 'all', kind = q.get('kind');
+    if (!KINDS.includes(kind) || !(ind === 'all' || meta.industries?.includes(ind))) return json({ error: 'Unknown list' }, 400);
+    const rows = await io.asset(`/data/cat/lists/${ind}-${kind}.json`); if (!rows) return json({ error: 'Not found' }, 404);
+    return json(listPage(rows, { kind, q: (q.get('q') ?? '').slice(0, 80), sort: q.get('sort') ?? '', y: +q.get('y') || 0, p: +q.get('p') || 1 }));
+  }
+  return json({ error: 'Not found' }, 404); // raw shards and full lists are not served
+}

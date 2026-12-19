@@ -1,0 +1,29 @@
+/* SACI catalogue pages (/cinema/*): extends the existing person/film components; no new visual language. */
+.cat-load{margin:var(--sp6) 0}
+/* Catalogue sections render inside .cat, so give them the same card and spacing as main>section on SACI profiles. */
+.cat>section.pf-sec{background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 70%,var(--bg)));border:1px solid var(--line);border-radius:var(--r4);padding:var(--pad);box-shadow:var(--shadow);min-width:0;margin-top:var(--gap)}
+.cat>section.pf-sec .tw{background:var(--bg2)}
+.cat>section.pf-ov{margin-top:var(--sp5)}
+.cat-chips{display:flex;flex-wrap:wrap;gap:6px;margin:var(--sp2) 0}
+.cat-chips .chip,.cat-chips a{padding:5px 10px;border:1px solid var(--line2);border-radius:99px;font-size:var(--fs-sm);text-decoration:none;color:var(--fg2)}
+.cat-chips a:hover{border-color:var(--accent);color:var(--fg)}
+.tm-cast img.sq,.tm-av.sq{border-radius:var(--r1);object-fit:contain;background:#fff;padding:4px}
+.tm-av.sq{background:var(--nonebg);padding:0}
+.cat-bar{display:flex;flex-wrap:wrap;gap:var(--sp3);align-items:center;justify-content:space-between;margin:0 0 var(--sp4)}
+.cat-tools{display:flex;flex-wrap:wrap;gap:var(--sp2);align-items:center;margin:0 0 var(--sp3)}
+.cat-bar .cat-tools{margin:0}
+.cat-tools input,.cat-tools select{min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r2);background:var(--card);color:var(--fg);font:inherit;font-size:15px}
+.cat-q input{width:min(320px,100%)}
+.cat-kinds a{font:500 14px/1 var(--font);min-height:36px;padding:11px 14px;border-radius:999px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.cat-kinds a:hover{color:var(--fg)}.cat-kinds a[aria-selected=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.cat-kinds a[aria-selected=true] .muted{color:inherit;opacity:.8}
+.cat-grid{list-style:none;margin:var(--sp3) 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:var(--sp4) var(--sp3)}
+.cat-grid a{display:grid;gap:3px;color:var(--fg);text-decoration:none}
+.cat-grid img,.cat-grid .pf-np{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:var(--r1);background:var(--nonebg);box-shadow:0 0 0 1px var(--line2)}
+.cat-grid .pf-np{display:block}
+.cat-grid a:hover .pf-rt{color:var(--gold)}
+.cat-people{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.cat-pager{align-items:center;justify-content:center;margin:var(--sp5) 0}
+.cat-ind{margin:var(--sp5) 0}
+.cat-ind .kcards{margin:0}
+@media (max-width:760px){.cat-bar{flex-direction:column;align-items:stretch}.cat-kinds{overflow-x:auto;flex-wrap:nowrap}.cat-q,.cat-q input{flex:1;width:100%}.cat-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}}

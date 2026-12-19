@@ -1,0 +1,83 @@
+/* South Asia home: merged hero with India Top 3 carousel, star shelves and coverage matrix. Extends style.css tokens; no new colours. */
+.hp-pend{margin:0;color:var(--muted);font-size:var(--fs-sm)}.hp-pend .badge{margin-right:4px}
+.hp-ind{display:flex;flex-direction:column;gap:var(--gap)}.hp-ind[hidden]{display:none}
+.card .hp-ind{gap:var(--sp4)}
+.hp-bs{display:flex;flex-direction:column;align-items:flex-end;font-variant-numeric:tabular-nums}
+.hp-shelf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp3)}
+.hp-sc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;height:100%;padding:var(--sp4) var(--sp2);border:1px solid var(--line);border-radius:var(--r3);background:var(--raise);color:var(--fg2);text-decoration:none}
+a.hp-sc:hover,a.hp-sc:focus-visible{border-color:var(--gold);text-decoration:none}
+.hp-sav{width:72px;height:72px;margin-bottom:6px}
+.hp-sn{font:600 var(--fs-md)/1.25 var(--serif);color:var(--fg)}
+.hp-sl{font-size:var(--fs-xs);color:var(--muted);font-variant-numeric:tabular-nums}.hp-sl b{color:var(--gold);font-size:var(--fs-sm)}
+.hp-h3{margin:var(--sp5) 0 var(--sp3);font:600 var(--fs-lg)/1.2 var(--serif)}
+.hp-cov th[scope=row]{font-weight:600}
+@media (max-width:900px){.hp-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+.hp-cov thead{display:none}.hp-cov tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hp-cov th[scope=row]{grid-column:1/-1;border:0;padding:0}.hp-cov td{border:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.hp-cov td::before{content:attr(data-label);font-size:var(--fs-xs);color:var(--muted)}}
+/* Landing hero: one viewport. Intro and key numbers on the left; one highlights card on the right that slides
+   left through India's Top 3 podiums. Dark tokens come from .hero2; no new colours. */
+.hh{grid-template-columns:minmax(0,1fr);padding:clamp(28px,3.2vw,52px) clamp(24px,3.6vw,60px);min-height:min(calc(100svh - 150px),780px);box-sizing:border-box}
+.hh-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(28px,3.6vw,64px);align-items:center}
+.hh h1{font-size:clamp(2.4rem,4.2vw,4rem);margin:14px 0 16px}
+.hh .lede{max-width:46ch}
+.hh .ctas{margin-top:22px}
+.hh .search{margin-top:18px}
+.hh .hstats{margin-top:clamp(22px,2.6vw,36px)}
+.hh .hstats ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid rgba(255,255,255,.12)}
+.hh .hstats li{padding:14px 12px 0 0;border:0;border-radius:0;background:none;gap:0}
+.hh .hstats li+li{padding-left:14px;border-left:1px solid rgba(255,255,255,.1)}
+.hh .hstats b{font-size:clamp(1.35rem,1.9vw,1.8rem);line-height:1.1}
+.hh .hstats span{font-size:var(--fs-xs);font-weight:600;color:#cdbcae;letter-spacing:.02em}
+.hh .hstats small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Highlights card */
+.hcar{position:relative;min-width:0;display:flex;flex-direction:column;padding:20px 20px 16px;border:1px solid rgba(255,255,255,.1);border-radius:var(--r4);background:radial-gradient(ellipse 70% 55% at 50% 100%,rgba(240,196,107,.12),transparent 70%),rgba(12,7,6,.62);box-shadow:0 30px 60px -30px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.06)}
+.hcar-hd{display:flex;align-items:center;justify-content:space-between;gap:var(--sp3)}
+.hcar-hd h2{margin:4px 0 0;font:600 var(--fs-lg)/1.15 var(--serif);color:#fff}
+.hc-av.av-lg{display:grid;place-items:center;background:#fff;padding:0;overflow:hidden;box-sizing:border-box}.hc-av.av-lg img{width:76%;height:76%;object-fit:contain;display:block}
+.hcar-note{margin:10px 0 0;font-size:11px;line-height:1.45;color:#a8988b}
+@media (max-width:1100px){.hh{min-height:0}.hh-top{grid-template-columns:minmax(0,1fr)}.hcar{max-width:720px}}
+@media (max-width:640px){.hh .hstats ul{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.hh .hstats li:nth-child(3){padding-left:0;border-left:0}
+.hcar{padding:16px 14px 14px}
+}
+/* Industry snapshot: each industry's own leaders and top reported grosser; ranked industries first. */
+.hixs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:var(--sp3)}
+.hix{display:flex;flex-direction:column;gap:8px;padding:16px;border:1px solid var(--line);border-radius:var(--r3);background:var(--raise);min-width:0}
+.hix-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hix-h a{color:var(--fg);text-decoration:none}.hix-h a:hover b{color:var(--accent)}.hix-h b{font:600 1.15rem/1.2 var(--serif)}
+.hix-c{font-size:var(--fs-sm);color:var(--muted)}
+.hix-l{margin:0;display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line)}
+.hix-l div{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;align-items:baseline}
+.hix-l dt{font-size:var(--fs-xs);color:var(--muted)}
+.hix-l dd{margin:0;display:flex;justify-content:space-between;gap:8px;min-width:0;font-size:var(--fs-sm);font-weight:600}
+.hix-l dd a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hix-l dd b{color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:var(--fs-xs)}
+.hix-p{margin:0;font-size:var(--fs-xs);color:var(--muted)}
+.hix .more{margin-top:auto;align-self:flex-start;font-size:var(--fs-sm)}
+.hp-it{color:var(--gold);font-weight:600}
+
+/* India leaders panel: four categories, three rows each, static. */
+.hl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp4) var(--sp5);margin-top:var(--sp4)}
+.hl-c{min-width:0}.hl-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp2)}
+.hl-h h3{margin:0;font:600 var(--fs-lg)/1.15 var(--serif);color:#fff}.hl-h .more{font-size:var(--fs-xs);white-space:nowrap}
+.hl-note{margin:2px 0 var(--sp2);font-size:var(--fs-xs);color:#cdbcae}
+.hl-l{list-style:none;margin:0;padding:0}
+.hl-l li{display:grid;grid-template-columns:14px 40px minmax(0,1fr) auto;align-items:center;gap:var(--sp2);padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}
+.hl-r{font:700 var(--fs-xs)/1 var(--mono);color:var(--gold)}
+.hl-m{display:block;width:40px;height:40px}.hl-m .hc-av{width:40px;height:40px;border:1px solid var(--line2);font-size:12px;box-shadow:none}
+.hl-m .hc-po{display:block;width:40px;height:40px;border-radius:6px;object-fit:cover;background:var(--nonebg)}
+.hl-b{display:flex;flex-direction:column;min-width:0}.hl-n{color:#fff;font-weight:600;font-size:var(--fs-sm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}a.hl-n:hover{color:var(--gold)}
+.hl-i{font-size:11px;color:var(--muted)}.hl-v{font-size:var(--fs-sm);color:var(--gold);font-variant-numeric:tabular-nums;text-align:right}
+/* Top-three motion: rows slide in by rank, #1's rank shimmers once; hover lifts a row. */
+.hl-l li{animation:hl-in .5s cubic-bezier(.2,.8,.2,1) both;transition:transform .25s,background-color .25s;border-radius:8px}
+.hl-l li:nth-child(1){animation-delay:.1s}.hl-l li:nth-child(2){animation-delay:.22s}.hl-l li:nth-child(3){animation-delay:.34s}
+.hl-l li:first-child .hl-r{background:linear-gradient(100deg,var(--gold) 40%,#fff6d8 50%,var(--gold) 60%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hl-shine 1.6s ease-out .7s both}
+.hl-l li:hover,.hl-l li:focus-within{transform:translateX(4px);background-color:rgba(255,255,255,.04)}
+.hl-m{transition:transform .25s}.hl-l li:hover .hl-m,.hl-l li:focus-within .hl-m{transform:scale(1.08)}
+@keyframes hl-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes hl-shine{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.hl-l li,.hl-l li:first-child .hl-r{animation:none!important}.hl-l li:first-child .hl-r{color:var(--gold);background:none}.hl-l li:hover,.hl-l li:focus-within{transform:none}}
+@media (max-width:640px){.hl-grid{grid-template-columns:1fr}}
+.hl-wide li{grid-template-columns:14px 40px minmax(0,1fr);grid-template-rows:auto auto;row-gap:0}
+.hl-wide .hl-r,.hl-wide .hl-m{grid-row:span 2}.hl-wide .hl-b{grid-column:3}.hl-wide .hl-v{grid-column:3;text-align:left}
