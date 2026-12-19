@@ -1,0 +1,19 @@
+# OS and editor files
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Dependencies and tooling
+node_modules/
+.wrangler/
+npm-debug.log*
+
+# Secrets
+.env
+.env.*
+.dev.vars
+*.pem
+*.key
