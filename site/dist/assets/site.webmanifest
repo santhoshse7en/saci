@@ -1,0 +1,26 @@
+{
+ "name": "SACI — South Asian Cinema Intelligence",
+ "short_name": "SACI",
+ "description": "Every number has a source. Indian box-office records, film archive and SACI RANK for actors, directors and studios across Indian film industries.",
+ "start_url": "/",
+ "display": "standalone",
+ "background_color": "#0f0c0b",
+ "theme_color": "#0f0c0b",
+ "icons": [
+  {
+   "src": "/assets/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/assets/favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}
