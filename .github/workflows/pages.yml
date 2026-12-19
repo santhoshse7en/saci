@@ -1,10 +1,14 @@
-# Test copy on GitHub Pages: publishes site/dist under /<repo>/ with paths rewritten for that base.
-# Pages Functions (catalogue and dynamic entity routes) do not run here; use Cloudflare Pages for the full site.
+
+# Test deployment on GitHub Pages.
+# Publishes site/dist under /<repo>/.
+# Pages Functions are not supported on GitHub Pages.
+
 name: Deploy test site to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -19,19 +23,59 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Prefix site paths with the repository base
-        run: node .github/pages-base.mjs site/dist "/${{ github.event.repository.name }}"
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+
+      - name: Validate distribution directory
+        run: |
+          echo "Checking site/dist..."
+          test -d site/dist || {
+            echo "::error::site/dist directory not found"
+            exit 1
+          }
+
+          test -f site/dist/index.html || {
+            echo "::error::site/dist/index.html is missing"
+            echo "Files found:"
+            find site/dist -maxdepth 3 -type f | head -100
+            exit 1
+          }
+
+          echo "Distribution directory:"
+          ls -lah site/dist
+
+      - name: Apply GitHub Pages base path
+        run: |
+          node .github/pages-base.mjs \
+            site/dist \
+            "/${{ github.event.repository.name }}"
+
+      - name: Verify deployment output
+        run: |
+          test -f site/dist/index.html
+          echo "Verified index.html"
+          echo "Deployment files:"
+          find site/dist -maxdepth 2 -type f | head -100
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist
-      - id: deploy
+
+      - name: Deploy website
+        id: deploy
         uses: actions/deploy-pages@v4
