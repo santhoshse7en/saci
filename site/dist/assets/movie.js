@@ -23,7 +23,7 @@
   const lang = names('language'), country = names('region');
   const av = (src, n, sq) => src ? `<img${sq ? ' class="sq"' : ''} src="${esc(src)}" alt="" width="64" height="64" loading="lazy" decoding="async">` : `<span class="tm-av${sq ? ' sq' : ''}" aria-hidden="true">${initials(n)}</span>`;
   // People and companies: { img, n, href, sub }.
-  const people = (l, sq) => `<ul class="tm-cast">${l.map(c => `<li>${av(c.img, c.n, sq)}<span><b>${c.href ? `<a href="${esc(c.href)}">${esc(c.n)}</a>` : esc(c.n)}</b>${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</span></li>`).join('')}</ul>`;
+  const people = (l, sq) => `<ul class="tm-cast">${l.map(c => `<li>${av(c.img, c.n, sq)}<span><b>${c.href ? `<a href="${esc(c.href)}">${esc(c.n)}</a>` : esc(c.n)}</b>${c.vf ? ' <span class="badge b-ok" title="Credit confirmed by TMDB and Wikipedia">Confirmed</span>' : ''}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}</span></li>`).join('')}</ul>`;
   const castBody = l => !l.length ? '' : people(l.slice(0, 30)) + (l.length > 30 ? `<details class="more-rows"><summary>${l.length - 30} more credited</summary>${people(l.slice(30))}</details>` : '');
   const wkSrc = () => ''; // source credits live on /sources
   // Source material: TMDB synopsis as a labelled excerpt; the Wikipedia overview, critical response and plot collapsed, attributed and licensed.

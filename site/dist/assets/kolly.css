@@ -64,7 +64,7 @@
 /* table */
 .ki-tw{border:1px solid var(--line);border-radius:var(--r2);background:var(--card)}
 .ki-t{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--fs-sm)}
-.ki-t th{position:sticky;top:var(--hdr);z-index:5;background:var(--raise);text-align:left;font:600 12px/1.2 var(--font);letter-spacing:.02em;color:var(--fg2);padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.ki-t th{position:sticky;top:var(--stk);z-index:5;background:var(--raise);text-align:left;font:600 12px/1.2 var(--font);letter-spacing:.02em;color:var(--fg2);padding:10px 12px;border-bottom:1px solid var(--line2);white-space:nowrap}
 .ki-t th:first-child{border-top-left-radius:var(--r2)}.ki-t th:last-child{border-top-right-radius:var(--r2)}
 .ki-t th.num{text-align:right}
 .ki-t th[aria-sort]{color:var(--gold)}

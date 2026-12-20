@@ -395,7 +395,7 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
   }
 })();
 
-// Global industry selector (#gind in the filter bar under the header; hidden on Home) driving the shared filter (rendered by page() as .indf). One behaviour for
+// Global industry selector (#gind toggle-button row in the sticky filter bar under the header; hidden on Home) driving the shared filter (rendered by page() as .indf). One behaviour for
 // every section: the choice lives in ?ind= (shareable) and localStorage (carried across pages); Tamil is the default.
 // Pages without data for an industry show an empty state; rows and groups tagged data-ind are narrowed. All India never
 // invents a national ranking. On pages with no filter, a new pick opens that industry's page.
@@ -403,15 +403,33 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
   const store = { get() { try { return localStorage.getItem('saci-ind'); } catch { return null; } }, set(v) { try { localStorage.setItem('saci-ind', v); } catch {} } };
   // Footer "Industry Overview" follows the selected industry, also on pages without the selector (profiles, film pages).
   const syncLinks = v => document.querySelectorAll('[data-indlink]').forEach(a => { a.href = v === 'all' ? '/industries' : `/india/${v}`; });
-  const gind = document.getElementById('gind');
-  if (!gind) { const v = store.get(); if (v && /^[a-z-]+$/.test(v)) syncLinks(v); return; }
-  const names = Object.fromEntries([...gind.options].map(o => [o.value, o.textContent]));
+  const gw = document.getElementById('gind');
+  if (!gw) { const v = store.get(); if (v && /^[a-z-]+$/.test(v)) syncLinks(v); return; }
+  // #gind is a row of toggle buttons (aria-pressed); this wrapper keeps a select-like .value and 'change' listeners.
+  const btns = [...gw.querySelectorAll('button[data-v]')];
+  let ready = false; // first paint jumps straight to the pick; later picks glide
+  const gind = {
+    get value() { return btns.find(b => b.getAttribute('aria-pressed') === 'true')?.dataset.v ?? 'tamil'; },
+    set value(v) {
+      btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+      const b = btns.find(x => x.dataset.v === v); // keep the pick visible when the row scrolls sideways (narrow screens)
+      if (b && gw.scrollWidth > gw.clientWidth) gw.scrollTo({ left: b.offsetLeft - (gw.clientWidth - b.offsetWidth) / 2, behavior: ready ? 'smooth' : 'auto' });
+    },
+    addEventListener: (t, fn) => gw.addEventListener(t, fn),
+  };
+  gw.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === gind.value) return; gind.value = b.dataset.v; gw.dispatchEvent(new Event('change')); });
+  gw.addEventListener('keydown', e => { // arrow keys move along the row
+    const i = btns.indexOf(document.activeElement); if (i < 0) return;
+    const j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: btns.length - 1 }[e.key]; if (j == null) return;
+    e.preventDefault(); btns[(j + btns.length) % btns.length].focus();
+  });
+  const names = Object.fromEntries(btns.map(b => [b.dataset.v, b.textContent]));
   const bar = document.querySelector('.indf[data-has]');
   gind.addEventListener('change', () => syncLinks(gind.value));
   if (!bar) {
     const here = location.pathname.match(/^\/india\/([^/]+)/)?.[1];
     if (here && names[here]) store.set(here);
-    const cur = here && names[here] ? here : store.get(); if (cur && names[cur]) gind.value = cur; syncLinks(gind.value);
+    const cur = here && names[here] ? here : store.get(); if (cur && names[cur]) gind.value = cur; ready = true; syncLinks(gind.value);
     gind.addEventListener('change', () => { store.set(gind.value); location.href = gind.value === 'all' ? '/industries' : `/india/${gind.value}`; });
     return;
   }
@@ -441,12 +459,13 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
       scope.querySelectorAll('[data-ind]').forEach(el => { const on = el.dataset.ind.split(' ').includes(sel); el.hidden = el.hasAttribute('data-ind-only') ? !on : sel !== 'all' && !on; }); // data-ind-only: shown for its own pick, All India included, not merged into All India
       scope.querySelectorAll('[data-ind-group]').forEach(g => { g.hidden = ![...g.querySelectorAll('[data-ind]')].some(el => !el.hidden); });
     }
-    store.set(sel);
+    if (push) store.set(sel); // only an explicit pick is remembered, so a page's own default never overwrites it
     if (push) { const u = new URL(location.href); if (sel === 'all') u.searchParams.delete('ind'); else u.searchParams.set('ind', sel); history.replaceState(null, '', u); }
   };
   document.addEventListener('click', e => { const a = e.target.closest('[data-ind-pick]'); if (!a) return; e.preventDefault(); apply(a.dataset.indPick, true); });
   gind.addEventListener('change', () => apply(gind.value, true));
-  apply(new URLSearchParams(location.search).get('ind') ?? bar.dataset.def ?? store.get() ?? 'tamil', false); // data-def: the page's own default (Stars opens on All India)
+  const fromUrl = new URLSearchParams(location.search).get('ind'); if (fromUrl && names[fromUrl]) store.set(fromUrl);
+  apply(fromUrl ?? store.get() ?? bar.dataset.def ?? 'tamil', false); ready = true; // the visitor's pick wins on reload; data-def (Stars: All India) only for a first visit
 })();
 // Film-hero trailer (site/assets/movie.js): nothing from YouTube but the thumbnail loads until the visitor clicks play;
 // the click swaps in the youtube-nocookie player. A missing video (no thumbnail, or YouTube's 120px stand-in) hides the

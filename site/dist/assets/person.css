@@ -218,7 +218,7 @@ main>section.pf-ov{background:none;border:0;box-shadow:none;padding:0;margin-top
 main>.pf-dnav{margin:var(--sp5) 0 0;padding:8px 0;border-bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent)}
 .pf-dnav a{flex-direction:row;gap:8px;min-height:40px;align-items:center;padding:6px 14px;border-radius:99px}
 .pf-dnav a b{font:600 14px/1.2 var(--font)}
-.pf-sec{scroll-margin-top:calc(var(--hdr) + 72px)}
+.pf-sec{scroll-margin-top:calc(var(--stk) + 72px)}
 .pf-sub{margin:var(--sp5) 0 var(--sp3);font:700 12px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .pf-sa .pf-sub{margin-top:0}
 .pf-sa+.pf-an{margin-top:var(--sp5)}

@@ -1,7 +1,7 @@
 /* Box-office score page. Built on the site tokens in style.css; loaded only on /star-score. */
 .ss,.ss-dlg{--k-hit_rate:var(--accent);--k-hits:var(--gold);--k-bo_typical:var(--e0);--k-bo_peak:var(--e3);--k-recent:var(--e2);--k-reach:var(--e1)}
 .ss{display:grid;gap:var(--sp5)}
-.ss>[id]{scroll-margin-top:calc(var(--hdr) + 16px)}@media (max-width:860px){.ss>[id]{scroll-margin-top:calc(var(--hdr) + 16px)}}
+.ss>[id]{scroll-margin-top:calc(var(--stk) + 16px)}@media (max-width:860px){.ss>[id]{scroll-margin-top:calc(var(--stk) + 16px)}}
 .ss .small,.ss-dlg .small{font-size:13px}
 .ssk{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:baseline}
 .k-hit_rate{background:var(--k-hit_rate)}.k-hits{background:var(--k-hits)}.k-bo_typical{background:var(--k-bo_typical)}.k-bo_peak{background:var(--k-bo_peak)}.k-recent{background:var(--k-recent)}.k-reach{background:var(--k-reach)}

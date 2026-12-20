@@ -65,7 +65,10 @@ ${actions.length ? `<p class="pf-act">${actions.map(([l, h], i) => `<a class="bt
     return `<div class="pf-about">${head.length ? `<div class="pf-bio">${P(head)}${tail.length ? `<details><summary>Read more</summary>${P(tail)}</details>` : ''}</div>` : ''}${f.length ? `<table class="kv pf-facts"><tbody>${f.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>` : ''}</div>`;
   };
   const stats = items => `<section class="pf-ov" aria-label="Overview"><dl class="pf-stats">${items.filter(Boolean).map(([v, l, s]) => `<div><dt>${l}</dt><dd>${v}${s ? `<small>${s}</small>` : ''}</dd></div>`).join('')}</dl></section>`;
-  const filmRow = (f, role) => `<tr data-ind="${esc(f.ind)}"><td class="num">${f.y ?? '—'}</td><td><span class="tm-fr">${f.po ? `<img src="${esc(img(f.po, 'w92'))}" alt="" width="32" height="48" loading="lazy" decoding="async">` : '<span class="tm-np" aria-hidden="true"></span>'}<a href="${href.film(f.id, f.saci, f.t)}">${esc(f.t)}</a></span></td>${role === undefined ? '' : `<td class="small">${role}</td>`}<td class="small muted">${esc(indName(f.ind))}</td></tr>`;
+  // A filmography credit confirmed by TMDB and Wikipedia (vf: ['l','d'] on a person credit, 1 on a company film).
+  const VF_ROLE = { l: 'Lead role', d: 'Director credit' };
+  const vfBadge = v => !v || (Array.isArray(v) && !v.length) ? '' : ` <span class="badge b-ok" title="${Array.isArray(v) ? v.map(k => VF_ROLE[k]).join(' and ') : 'Production credit'} confirmed by TMDB and Wikipedia">Confirmed</span>`;
+  const filmRow = (f, role) => `<tr data-ind="${esc(f.ind)}"><td class="num">${f.y ?? '—'}</td><td><span class="tm-fr">${f.po ? `<img src="${esc(img(f.po, 'w92'))}" alt="" width="32" height="48" loading="lazy" decoding="async">` : '<span class="tm-np" aria-hidden="true"></span>'}<a href="${href.film(f.id, f.saci, f.t)}">${esc(f.t)}</a>${vfBadge(f.vf)}</span></td>${role === undefined ? '' : `<td class="small">${role}</td>`}<td class="small muted">${esc(indName(f.ind))}</td></tr>`;
   // Filmography table with role tabs and an industry filter (both client-side, no reload).
   const filmo = (rows, tabs) => {
     const inds = [...new Set(rows.map(r => r.f.ind))];
@@ -88,8 +91,10 @@ ${actions.length ? `<p class="pf-act">${actions.map(([l, h], i) => `<a class="bt
     canon('film', id, f.t);
     const MV = window.SACIMovie; // shared movie layout (site/assets/movie.js), same as SACI film pages
     const crewOrder = [['director', 'Director'], ['writer', 'Writer'], ['producer', 'Producer'], ['music', 'Music'], ['cinematographer', 'Cinematography'], ['editor', 'Editing']];
-    const pp = (c, sub, sec) => ({ n: c.n, img: img(c.pr, 'w185'), href: c.p == null ? null : href.person(c.p, c.saci, c.n, sec), sub });
-    const crew = crewOrder.flatMap(([k, l]) => (f.crew[k] ?? []).map(c => pp(c, l, l === 'Director' ? 'directors' : 'actors')));
+    // vf: credits confirmed by the approved Wikipedia credit research (TMDB and Wikipedia name the same person by id).
+    const V = f.vf ?? {}, ok = (k, id) => id != null && (V[k] ?? []).includes(String(id));
+    const pp = (c, sub, sec, vk) => ({ n: c.n, img: img(c.pr, 'w185'), href: c.p == null ? null : href.person(c.p, c.saci, c.n, sec), sub, vf: !!vk && ok(vk, c.p) });
+    const crew = crewOrder.flatMap(([k, l]) => (f.crew[k] ?? []).map(c => pp(c, l, l === 'Director' ? 'directors' : 'actors', l === 'Director' && 'd')));
     // Research figures (cm): resolved gross / budget with the same state badges as SACI film pages (sourced carries none).
     const cm = f.cm, cr = v => `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 })} cr`, cmK = Object.entries(cm?.box ?? {});
     const ST = { verified: ['Verified', 'ok', 'Checked by an editor against a trade or press report.'], disputed: ['Disputed', 'warn', 'Sources disagree; the conservative figure is shown.'] };
@@ -107,8 +112,8 @@ ${actions.length ? `<p class="pf-act">${actions.map(([l, h], i) => `<a class="bt
       rank: { reason: 'SACI film ranking covers Tamil theatrical films with documented box office; this catalogue film is outside it.' },
       verdict: cm?.v ? { ...cm.v, until: fmtDate(cm.v.until) } : { status: 'unavailable', reason: 'SACI has not yet sourced a verdict for this film.' },
       tg: f.tg, ov: f.ov, wk: f.wk, md: f.md, box: cmBox, ev: cmEv, boxNote: cm ? '' : '<p class="small muted mv-ev">SACI has not yet sourced box-office figures for this film.</p>',
-      cast: f.cast.map(c => pp(c, c.c ? `as ${c.c}` : '', 'actors')), crew, crewSub: f.nc > crew.length ? `Key roles. <a href="https://www.themoviedb.org/movie/${f.id}/cast" rel="nofollow noopener">Full crew of ${num(f.nc)} on TMDB</a>` : '',
-      co: f.co.map(c => ({ n: c.n, img: img(c.lg, 'w185'), href: href.company(c.id, null, c.n), sub: 'Production' })),
+      cast: f.cast.map(c => pp(c, c.c ? `as ${c.c}` : '', 'actors', 'l')), crew, crewSub: f.nc > crew.length ? `Key roles. <a href="https://www.themoviedb.org/movie/${f.id}/cast" rel="nofollow noopener">Full crew of ${num(f.nc)} on TMDB</a>` : '',
+      co: f.co.map(c => ({ n: c.n, img: img(c.lg, 'w185'), href: href.company(c.id, null, c.n), sub: 'Production', vf: ok('p', c.id) })),
       details: { 'Release date': fmtDate(f.d), Runtime: f.rt ? `${f.rt} min` : '', Genres: f.g.join(', '), 'Original language': MV.lang(f.l), 'Spoken languages': f.sl.map(MV.lang).join(', '),
         'Production countries': f.pc.map(MV.country).join(', '), Status: f.st ?? '', Industry: f.inds.map(indName).join(', ') } });
   }
