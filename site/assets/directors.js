@@ -62,12 +62,12 @@
 ${heat(r.perf)}${heat(r.box, 'No tracked worldwide gross')}${heat(r.success, 'Not enough data', `<span class="ki-sub">${hitsTxt(r)}</span>`)}${heat(r.cf)}</tr>`;
   const kv = (k, v) => `<div><dt>${esc(metrics[k][0])}</dt><dd>${v}</dd></div>`;
   const chip = f => `<a class="dp-chip dp-${f.g}" href="${esc(f.href)}" title="${esc(`${f.t} (${f.y}): film score ${f.s}${f.v ? `, ${f.v}` : ', no sourced verdict'}`)}"><b>${f1(f.s)}</b><span>${esc(f.t)}</span></a>`;
-  const cardHtml = r => `<li class="ki-card dp-card"><div class="ki-ch"><span class="ki-crk" aria-label="Rank ${r.rank}">#${r.rank}</span>${img(r, 52, 'ki-cav')}<span class="ki-cn">${link(r)}<span class="ki-sub">${r.films} ranked films${yrs(r) ? ` · ${yrs(r)}` : ''}</span></span>
+  const cardHtml = r => `<li class="ki-card dp-card"><div class="ki-ch"><span class="ki-crk" aria-label="Rank ${r.rank}">#${r.rank}</span>${img(r, 52, 'ki-cav')}<span class="ki-cn">${link(r)}<span class="ki-sub">${r.films} directed films since 2000${yrs(r) ? ` · ${yrs(r)}` : ''}</span></span>
 <span class="ki-cs"><b>${f1(r.score)}</b><span class="ki-sub">± ${f1((r.high - r.low) / 2)} · Score</span></span></div>${bar(r)}
 <dl class="ki-ck">${kv('perf', f1(r.perf))}${kv('box', f1(r.box))}${kv('success', `${f1(r.success)}<span class="ki-sub">${hitsTxt(r)}</span>`)}</dl>
-${r.recent.length ? `<p class="dp-crec"><span class="ki-sub">Latest ranked films</span><span class="dp-fr">${r.recent.map(chip).join('')}</span></p>` : ''}
+${r.recent.length ? `<p class="dp-crec"><span class="ki-sub">Latest directed films</span><span class="dp-fr">${r.recent.map(chip).join('')}</span></p>` : ''}
 <details class="ki-cd"><summary>More metrics</summary><dl class="ki-ck">${kv('range', `${f1(r.low)}–${f1(r.high)}`)}${kv('cf', f1(r.cf))}${kv('avg', f1(r.avg))}${kv('prod', f1(r.prod))}${kv('longevity', f1(r.longevity))}</dl>
-<p class="ki-sub">Evidence: ${r.verdict_n} of ${r.films} ranked films have a sourced verdict and ${r.gross_n} a tracked worldwide gross.</p></details></li>`;
+<p class="ki-sub">Evidence: ${r.verdict_n} of ${r.films} directed films have a sourced verdict and ${r.gross_n} a tracked worldwide gross.</p></details></li>`;
 
   const pageList = (cur, n) => { const s = new Set([1, n, cur - 1, cur, cur + 1].filter(p => p >= 1 && p <= n)); const out = []; let last = 0; for (const p of [...s].sort((a, b) => a - b)) { if (p - last > 1) out.push('…'); out.push(p); last = p; } return out; };
   const AS = { rank: ['rank', 'score'], name: ['name'], width: ['range'], films: ['films'], perf: ['perf'], box: ['box'], success: ['success'], cf: ['cf'] };

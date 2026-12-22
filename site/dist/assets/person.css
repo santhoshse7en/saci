@@ -370,3 +370,39 @@ main>.pf-scope{margin:var(--sp6) 0 0}main>.pf-scope+section.pf-ov{margin-top:var
 .dr-po img,.dr-po .pf-np{width:100%;height:100%;object-fit:cover;display:block}
 .dr-hl h3{margin:0 0 2px;font:600 18px/1.2 var(--serif)}.dr-hl h3 a{color:var(--fg)}
 .pf-sec>.pf-stats+.pf-tl,.pf-sec>.pf-stats+.pf-an,.pf-sec>.pf-tl+.pf-an,.pf-sec>.pf-an+.pf-sub{margin-top:var(--sp4)}
+/* Career by role: acting cards in detail, appearances and behind-the-camera work compact. Measures share each row and grow
+   to fill it, so a card never holds an empty cell. The role nav sticks only while this section is in view; the page's own
+   section nav takes over below it. */
+.pf-byrole .pf-rnav{margin:0 0 var(--sp4);padding:8px 0;border-bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent)}
+.pf-rnav li{flex:0 0 auto}
+.pf-rnav a:hover{background:color-mix(in srgb,var(--gold) 14%,var(--card))}.pf-rnav a:hover b{color:var(--gold)}
+.pf-rnav a[aria-current]{background:var(--gold);border-color:var(--gold)}.pf-rnav a[aria-current] b,.pf-rnav a[aria-current]>span{color:var(--bg)}
+/* Below acting, a group is as wide as its number of cards (--n), so every compact card has the same width. */
+.pf-rsets{display:flex;flex-wrap:wrap;gap:var(--sp6) var(--sp4)}
+.pf-rset{min-width:0;flex:var(--n) 1 calc(var(--n)*230px)}.pf-rs-acting{flex:1 0 100%}
+.pf-rset>h2{margin:0}.pf-rset>p{margin:2px 0 var(--sp3);font-size:14px}
+.pf-rcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--sp4)}
+.pf-rs-acting .pf-rcards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pf-rs-acting .pf-role:first-child:nth-last-child(odd){grid-column:1/-1} /* an odd count: the first role takes the full row */
+.pf-role{min-width:0;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r3);background:var(--card);overflow:hidden;scroll-margin-top:var(--sp2)}
+.pf-role>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px var(--sp3);padding:var(--sp3) 18px;border-bottom:1px solid var(--line)}
+.pf-role h3{margin:0;font:600 20px/1.2 var(--serif)}
+.pf-role>header p{margin:0;font-size:14px;color:var(--muted)}.pf-role>header b{margin-right:2px;font:700 24px/1.1 var(--font);color:var(--fg);font-variant-numeric:tabular-nums}
+.pf-rmini>header b{font-size:20px}
+.pf-role dt{font-size:13px;font-weight:600;color:var(--muted)}
+.pf-role dd{margin:3px 0 0;font:700 24px/1.15 var(--font);font-variant-numeric:tabular-nums;color:var(--fg)}
+.pf-rm{display:flex;flex-wrap:wrap;flex:1;margin:0;overflow:hidden}
+.pf-rm>div{flex:1 1 140px;min-width:0;padding:var(--sp3) 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
+.pf-rm dd small{display:block;margin-top:4px;font-size:13px;line-height:1.35;font-weight:500;color:var(--muted)}
+.pf-rtop{margin:0;padding:var(--sp3) 18px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--raise) 55%,transparent)}
+.pf-rtop dd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px var(--sp3)}.pf-rtop dd b{font-size:28px}.pf-rtop dd span{font-size:15px;font-weight:500;color:var(--muted)}
+.pf-rgold dd b{color:var(--gold)}
+.pf-rmini .pf-rtop dd b{font-size:24px}
+.pf-rmini .pf-rm>div{flex-basis:150px}
+.pf-tip{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;margin-left:4px;padding:0;border:1px solid var(--line2);border-radius:50%;background:transparent;color:var(--muted);font:700 11px/1 var(--font);cursor:help}
+.pf-tip::after{content:"";position:absolute;inset:-8px} /* a finger-sized target around the small mark */
+.pf-tip:hover,.pf-tip:focus-visible{color:var(--fg);border-color:var(--gold)}
+.pf-rn{margin:0;font-size:13px;color:var(--muted)}.pf-role .pf-rn{padding:var(--sp2) 18px;border-top:1px solid var(--line)}.pf-byrole>.pf-rn{margin-top:var(--sp4)}
+@media (min-width:901px){.pf-rset:not(.pf-rs-acting){max-width:calc(var(--n)*50% - var(--sp4)/2)}} /* a lone card stays at half width */
+@media (max-width:900px){.pf-rs-acting .pf-rcards{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.pf-rm>div{flex-basis:120px;padding:var(--sp3) 14px}.pf-role>header,.pf-role .pf-rn,.pf-rtop{padding-inline:14px}.pf-role dd{font-size:22px}}

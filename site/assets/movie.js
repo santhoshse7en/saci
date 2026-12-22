@@ -8,6 +8,8 @@
   const SECTIONS = [['summary', 'SACI analysis', 'SACI summary'], ['boxoffice', 'Business', 'Box office performance'], ['verdict', 'Business', 'Commercial verdict'],
     ['ranking', 'SACI analysis', 'SACI film ranking'], ['cast', 'People', 'Cast'], ['crew', 'People', 'Crew'], ['production', 'Companies', 'Production'], ['details', 'Release', 'Details'],
     ['accolades', 'Recognition', 'Accolades'], ['source', 'Source material', 'Synopsis and background'], ['lists', 'Research', 'In box-office lists']];
+  // Shown only on films with editor-sourced facts, right after the section named here; the one section that is absent when empty.
+  const FUN = ['funfacts', 'Behind the scenes', 'Fun facts'], FUN_AFTER = 'accolades';
   // Fixed field rows: every film shows the same labels in the same order.
   const BOX = ['Worldwide gross', 'Budget', 'India gross', 'Overseas gross', 'Opening day (worldwide)'];
   const BOX_SUB = { 'India gross': ['Tamil Nadu gross'] }; // shown only with data, under the figure it is part of
@@ -92,11 +94,15 @@
     const wo = `<div class="mv-wo"><p class="eyebrow">Watch on</p>${rows.length ? rows.map(([t, l]) => `<p class="mv-wr"><span>${t}</span> <b>${l.map(esc).join(', ')}</b></p>`).join('') : '<p class="mv-wr muted">Not listed for streaming, rent or purchase in India.</p>'}<p class="small muted">${m.wl ? `<a href="${esc(m.wl)}" rel="nofollow noopener">All watch options ↗</a> · ` : ''}Data from <a href="https://www.justwatch.com/in" rel="nofollow noopener">JustWatch</a></p></div>`;
     return `<aside class="mv-tw" aria-label="Trailer and where to watch">${player}${wo}</aside>`;
   };
+  // Film universe line under the key credits: the member films in order, the current one unlinked.
+  const universe = u => !u?.films?.length ? '' : `<p class="mv-cr mv-uni">Part of the ${esc(u.n)}${u.short ? ` (${esc(u.short)})` : ''}: ${u.films.map(f => { const t = esc(f.n), y = f.y ? ` (${f.y})` : ''; return (f.href ? `<a href="${esc(f.href)}">${t}</a>` : `<b aria-current="page">${t}</b>`) + y; }).join(' · ')}${u.label ? `<br><span class="muted small">${esc(u.label)}</span>` : ''}</p>`;
+  // Editor-sourced facts, each with the publication that reported it: [{ t, by }].
+  const funFacts = l => l?.length ? sec(...FUN, `<ul class="mv-fun">${l.map(f => `<li>${esc(f.t)} <span class="muted small">Source: ${esc(f.by)}</span></li>`).join('')}</ul>`) : '';
   const TMDB = '<a href="https://www.themoviedb.org/" rel="nofollow noopener">TMDB</a>';
   // details{} values are plain text (escaped here); box{} values are markup.
   // m: { backdrop, crumbsHtml, poster, t, y, ot, otLang, aka[], facts[], chipsHtml, refsHtml, tg, ov, wk, box{}, cast[], castSub,
-  //      crew[] (sub = role), crewSub, co[], details{}, md, awards[], listsHtml, listsSub,
-  //      credits[[label, [{ n, href }]]], sum{}, ev{ n, verified, disputed[], ranges }, verdict{ label, status, n, days, until, reason },
+  //      crew[] (sub = role), crewSub, co[], details{}, md, awards[], fun[{ t, by }], listsHtml, listsSub,
+  //      credits[[label, [{ n, href }]]], uni{ n, short, label, films[{ n, y, href }] }, sum{}, ev{ n, verified, disputed[], ranges }, verdict{ label, status, n, days, until, reason },
   //      rank{ score, conf, provisional, all{ rank, n, href }, year{ rank, n }, y, from, reason } }
   const render = m => {
     const crew = CREW.flatMap(r => (m.crew ?? []).filter(c => c.sub === r)).concat((m.crew ?? []).filter(c => !CREW.includes(c.sub)));
@@ -110,8 +116,8 @@
     const tw = watch(m.md);
     const head = `${m.backdrop ? `<div class="tm-bd" aria-hidden="true"><img src="${esc(m.backdrop)}" alt="" width="1280" height="720"${/\/w1280\//.test(m.backdrop) ? ` srcset="${esc(m.backdrop.replace('/w1280/', '/w780/'))} 780w, ${esc(m.backdrop)} 1280w" sizes="100vw"` : ''} decoding="async"></div>` : ''}${m.crumbsHtml ?? ''}
 <div class="head${tw ? ' mv-hw' : ''}">${m.poster ? `<img class="poster" src="${esc(m.poster)}" alt="Poster of ${esc(m.t)}" width="160" height="240" decoding="async" fetchpriority="high">` : `<span class="poster ph" aria-hidden="true">${esc(String(m.t).match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? '?')}</span>`}<div><h1>${esc(m.t)}${m.y ? ` <span class="muted">(${m.y})</span>` : ''}</h1>
-${m.ot && m.ot !== m.t ? `<p class="orig"${m.otLang ? ` lang="${esc(m.otLang)}"` : ''}>${esc(m.ot)}</p>` : ''}${m.aka?.length ? `<p class="muted small">Also known as ${m.aka.map(esc).join(', ')}</p>` : ''}${m.facts?.length ? `<p class="muted">${esc(m.facts.join(' · '))}</p>` : ''}${(m.credits ?? []).some(([, l]) => l?.length) ? `<p class="mv-cr">${m.credits.filter(([, l]) => l?.length).map(([k, l]) => `${k} ${l.map(c => c.href ? `<a href="${esc(c.href)}">${esc(c.n)}</a>` : esc(c.n)).join(', ')}`).join(' · ')}</p>` : ''}${m.chipsHtml ?? ''}${m.refsHtml ?? ''}</div>${tw}</div>`;
-    return `<div class="mv">${head}${SECTIONS.map(([id, e, h]) => { const [b, sub] = Array.isArray(parts[id]) ? parts[id] : [parts[id]]; return sec(id, e, h, b, sub); }).join('')}
+${m.ot && m.ot !== m.t ? `<p class="orig"${m.otLang ? ` lang="${esc(m.otLang)}"` : ''}>${esc(m.ot)}</p>` : ''}${m.aka?.length ? `<p class="muted small">Also known as ${m.aka.map(esc).join(', ')}</p>` : ''}${m.facts?.length ? `<p class="muted">${esc(m.facts.join(' · '))}</p>` : ''}${(m.credits ?? []).some(([, l]) => l?.length) ? `<p class="mv-cr">${m.credits.filter(([, l]) => l?.length).map(([k, l]) => `${k} ${l.map(c => c.href ? `<a href="${esc(c.href)}">${esc(c.n)}</a>` : esc(c.n)).join(', ')}`).join(' · ')}</p>` : ''}${universe(m.uni)}${m.chipsHtml ?? ''}${m.refsHtml ?? ''}</div>${tw}</div>`;
+    return `<div class="mv">${head}${SECTIONS.map(([id, e, h]) => { const [b, sub] = Array.isArray(parts[id]) ? parts[id] : [parts[id]]; return sec(id, e, h, b, sub) + (id === FUN_AFTER ? funFacts(m.fun) : ''); }).join('')}
 <p class="small muted mv-src">Photos, posters, synopses and credits from ${TMDB}. They describe the film and never change verdicts, box office or scores.</p></div>`;
   };
   g.SACIMovie = { SECTIONS, BOX, DETAILS, CREW, render, esc, lang, country };

@@ -30,7 +30,7 @@
   const cache = new Map(), json = u => cache.get(u) ?? cache.set(u, fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).get(u);
   const record = (kind, id) => fetch(`/data/cat/r/${kind}/${id}.json`).then(r => { if (r.status === 404) return null; if (!r.ok) throw new Error(r.status); return r.json(); });
   const setMeta = (title, desc) => { document.title = `${title} | SACI`; document.querySelector('meta[name=description]')?.setAttribute('content', desc); };
-  const fail = msg => { root.innerHTML = `<div class="head nf"><div><h1>Not in the catalogue</h1><p class="muted">${esc(msg)}</p><p class="quick"><a href="/cinema/browse">Browse the catalogue</a><a href="/industries">Industries</a></p></div></div>`; };
+  const fail = msg => { root.innerHTML = `<div class="head nf"><div><h1>Not in the catalogue</h1><p class="muted">${esc(msg)}</p><p class="quick"><a href="/cinema/browse">Browse the catalogue</a><a href="/industries/allindia">Industries</a></p></div></div>`; };
   const avatar = (p, n, round = true) => p ? `<img src="${esc(img(p, 'w185'))}" alt="" width="56" height="56" loading="lazy" decoding="async"${round ? '' : ' class="sq"'}>` : `<span class="tm-av${round ? '' : ' sq'}" aria-hidden="true">${initials(n)}</span>`;
   const reel = films => `<ol class="pf-reel">${films.map(f => `<li><a href="${href.film(f.id, f.saci, f.t)}">${f.po ? `<img src="${esc(img(f.po, 'w185'))}" alt="" width="104" height="156" loading="lazy" decoding="async">` : '<span class="pf-np" aria-hidden="true"></span>'}<span class="pf-rt">${esc(f.t)}</span><span class="pf-ry">${f.y ?? 'Undated'}</span></a></li>`).join('')}</ol>`;
   const sec = (id, eyebrow, h, body, sub = '') => body ? `<section class="pf-sec" id="${id}" aria-labelledby="${id}-h"><div class="pf-hd"><div><p class="eyebrow">${eyebrow}</p><h2 id="${id}-h">${h}</h2></div>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${body}</section>` : '';
@@ -101,13 +101,14 @@ ${actions.length ? `<p class="pf-act">${actions.map(([l, h], i) => `<a class="bt
     const cmBox = Object.fromEntries(cmK.map(([k, x]) => [k, `${cr(x.v)}${ST[x.st] ? ` <span class="badge b-${ST[x.st][1]}" title="${ST[x.st][2]}">${ST[x.st][0]}</span>` : ''}`]));
     const cmEv = cmK.length ? { n: cmK.length, verified: cmK.filter(([, x]) => x.st === 'verified').length, disputed: cmK.filter(([, x]) => x.st === 'disputed').map(([k]) => k), ranges: false } : null;
     setMeta(`${f.t}${f.y ? ` (${f.y})` : ''}`, f.ov ? `${f.t}: ${f.ov.slice(0, 150)}` : `${f.t}, ${indName(f.ind)} film${f.y ? ` (${f.y})` : ''}: cast, crew and production from TMDB.`);
+    const leads = f.ld ? f.ld.map(i => f.cast[i]) : f.cast.slice(0, 2); // ld: set where an editor rejected one of the first two
     root.innerHTML = MV.render({ backdrop: img(f.bd, 'w1280'), poster: img(f.po, 'w342'), t: f.t, y: f.y, ot: f.ot, otLang: f.l,
-      crumbsHtml: `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › ${INDS[f.ind]?.page ? `<a href="/india/${esc(f.ind)}">${esc(INDS[f.ind].name)}</a>` : '<a href="/films">Films</a>'} › <span aria-current="page">${esc(f.t)}</span></nav>`,
+      crumbsHtml: `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › ${INDS[f.ind]?.page ? `<a href="/industries/${esc(f.ind)}">${esc(INDS[f.ind].name)}</a>` : '<a href="/films">Films</a>'} › <span aria-current="page">${esc(f.t)}</span></nav>`,
       facts: [f.d ? `Released ${fmtDate(f.d)}` : f.y ? String(f.y) : '', f.rt && `${f.rt} min`, f.g.join(', ')].filter(Boolean),
       chipsHtml: `<p class="cat-chips">${f.inds.map(s => indChip(s)).join('')}</p>`,
       refsHtml: refsHtml([['IMDb', f.ids.imdb && `https://www.imdb.com/title/${f.ids.imdb}/`], ['TMDB', `https://www.themoviedb.org/movie/${f.id}`], ['Official site', f.hp]]),
-      credits: [['Directed by', (f.crew.director ?? []).map(c => pp(c, '', 'directors'))], ['Starring', f.cast.filter(c => !c.w).slice(0, 2).map(c => pp(c, '', 'actors'))]],
-      sum: { t: f.t, y: f.y, ind: f.inds.length === 1 ? indName(f.inds[0]) : null, genres: f.g, dirs: (f.crew.director ?? []).map(c => c.n), leads: f.cast.filter(c => !c.w).slice(0, 2).map(c => c.n), studios: f.co.slice(0, 2).map(c => c.n),
+      credits: [['Directed by', (f.crew.director ?? []).map(c => pp(c, '', 'directors'))], ['Starring', leads.map(c => pp(c, '', 'actors'))]],
+      sum: { t: f.t, y: f.y, ind: f.inds.length === 1 ? indName(f.inds[0]) : null, genres: f.g, dirs: (f.crew.director ?? []).map(c => c.n), leads: leads.map(c => c.n), studios: f.co.slice(0, 2).map(c => c.n),
         gross: cmBox['Worldwide gross'] ? cr(cm.box['Worldwide gross'].v) : null, grossDisputed: Object.values(cm?.box ?? {}).some(x => x.st === 'disputed'), verdict: cm?.v ? { ...cm.v, until: fmtDate(cm.v.until) } : null, mult: cm?.mult ?? null, budget: cm?.mult != null ? cr(cm.box.Budget.v) : null },
       rank: { reason: 'SACI film ranking covers Tamil theatrical films with documented box office; this catalogue film is outside it.' },
       verdict: cm?.v ? { ...cm.v, until: fmtDate(cm.v.until) } : { status: 'unavailable', reason: 'SACI has not yet sourced a verdict for this film.' },

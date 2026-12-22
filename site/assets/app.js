@@ -199,6 +199,12 @@
     };
     ch.addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync();
   };
+  // ---------- "?" help marks: hover, focus or tap shows data-help in the page-level tooltip; Escape hides it ----------
+  $$('[data-help]').forEach(b => {
+    const show = () => { const tip = chartTip(), r = b.getBoundingClientRect(); tip.textContent = b.dataset.help; placeTip(tip, r.left + r.width / 2, r.top); }, hide = () => { chartTip().hidden = true; };
+    b.addEventListener('pointerenter', show); b.addEventListener('focus', show); b.addEventListener('click', show);
+    b.addEventListener('pointerleave', hide); b.addEventListener('blur', hide); b.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  });
   // ---------- charts: tooltips from each mark's <title>, era filter on the scatter ----------
   $$('.chart').forEach(ch => {
     // Charts scroll sideways on small screens, which would clip a tooltip drawn inside them: use the one fixed, page-level tooltip.
@@ -377,10 +383,9 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
   });
 
   // ---------- in-page nav (releases decades, profile sections): marks the section in view and keeps its link visible ----------
-  const dnav = $('.dnav ol');
-  if (dnav && 'IntersectionObserver' in window) {
+  if ('IntersectionObserver' in window) $$('.dnav ol').forEach(dnav => {
     const links = new Map($$('a', dnav).map(a => [a.hash.slice(1), a])), seen = new Set();
-    let now = null;
+    let now = null, held = null, reached = false; // held: the link just clicked keeps the mark while its section is in view
     const mark = id => {
       if (id === now) return; now = id;
       links.forEach((a, k) => k === id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
@@ -389,10 +394,14 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
     };
     const io = new IntersectionObserver(es => {
       es.forEach(e => e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id));
-      const cur = [...links.keys()].findLast(k => seen.has(k)); if (cur) mark(cur); // the lower section in the band is the one being read
+      if (held) { if (seen.has(held)) { reached = true; return; } if (!reached) return; held = null; }
+      // The lower section in the band is the one being read; of sections side by side, the first.
+      const at = [...links.keys()].filter(k => seen.has(k)).map(k => [k, document.getElementById(k).getBoundingClientRect().top]), low = Math.max(...at.map(x => x[1]));
+      const cur = at.find(x => low - x[1] < 4); if (cur) mark(cur[0]);
     }, { rootMargin: '-140px 0px -55% 0px' });
-    links.forEach((a, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
-  }
+    links.forEach((a, id) => { const el = document.getElementById(id); if (el) io.observe(el); a.addEventListener('click', () => { held = id; reached = seen.has(id); mark(id); }); });
+    ['wheel', 'touchmove'].forEach(t => addEventListener(t, () => { held = null; }, { passive: true }));
+  });
 })();
 
 // Global industry selector (#gind toggle-button row in the sticky filter bar under the header; hidden on Home) driving the shared filter (rendered by page() as .indf). One behaviour for
@@ -402,7 +411,8 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
 (() => {
   const store = { get() { try { return localStorage.getItem('saci-ind'); } catch { return null; } }, set(v) { try { localStorage.setItem('saci-ind', v); } catch {} } };
   // Footer "Industry Overview" follows the selected industry, also on pages without the selector (profiles, film pages).
-  const syncLinks = v => document.querySelectorAll('[data-indlink]').forEach(a => { a.href = v === 'all' ? '/industries' : `/india/${v}`; });
+  const hub = v => `/industries/${v === 'all' ? 'allindia' : v}`; // industry hubs: /industries/allindia, /industries/<slug>
+  const syncLinks = v => document.querySelectorAll('[data-indlink]').forEach(a => { a.href = hub(v); });
   const gw = document.getElementById('gind');
   if (!gw) { const v = store.get(); if (v && /^[a-z-]+$/.test(v)) syncLinks(v); return; }
   // #gind is a row of toggle buttons (aria-pressed); this wrapper keeps a select-like .value and 'change' listeners.
@@ -427,10 +437,10 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
   const bar = document.querySelector('.indf[data-has]');
   gind.addEventListener('change', () => syncLinks(gind.value));
   if (!bar) {
-    const here = location.pathname.match(/^\/india\/([^/]+)/)?.[1];
+    const seg = location.pathname.match(/^\/industries\/([^/]+)/)?.[1], here = seg === 'allindia' ? 'all' : seg;
     if (here && names[here]) store.set(here);
     const cur = here && names[here] ? here : store.get(); if (cur && names[cur]) gind.value = cur; ready = true; syncLinks(gind.value);
-    gind.addEventListener('change', () => { store.set(gind.value); location.href = gind.value === 'all' ? '/industries' : `/india/${gind.value}`; });
+    gind.addEventListener('change', () => { store.set(gind.value); location.href = hub(gind.value); });
     return;
   }
   const has = bar.dataset.has.split(' '), label = bar.dataset.label, scope = document.querySelector('.ind-scope'), empty = document.querySelector('.ind-empty');
@@ -443,7 +453,7 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
     if (!ok) {
       empty.querySelector('.ind-empty-h').textContent = `No ${label} for ${names[sel]} cinema yet`;
       empty.querySelector('.ind-empty-p').textContent = `SACI publishes ${label} only where sourced verdicts and box office allow a fair comparison. ${names[sel]} cinema currently has box-office list records and its TMDB catalogue: every film, actor, director and studio, without scores.`;
-      empty.querySelector('.ind-empty-go').href = `/india/${sel}`;
+      empty.querySelector('.ind-empty-go').href = hub(sel);
       // Rankings need research; the TMDB catalogue does not. Offer it when the page names a list and the industry has one.
       const go = empty.querySelector('.ind-empty-cat'), kind = bar.dataset.cat, n = kind ? JSON.parse(bar.dataset.catN || '{}')[sel] : 0;
       go.hidden = !n; if (n) { go.href = `/cinema/browse?ind=${sel}&kind=${kind}`; go.textContent = `Browse ${n.toLocaleString('en-IN')} ${names[sel]} ${({ films: 'films', actors: 'actors', directors: 'directors', companies: 'studios' })[kind]} →`; }
