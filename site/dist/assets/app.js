@@ -312,7 +312,7 @@
           ...PARTS.map(([l, h], i) => row(l, h, k.c?.[i] ?? null, m.c?.[i] ?? null, { bar: 100 })),
         ];
         const film = [
-          row(FILMS, 'Theatrical, since 2000; still-running films included', a.f, b.f, { better: null }),
+          row(FILMS, 'Theatrical, since 2000; recent releases included', a.f, b.f, { better: null }),
           row('With a sourced verdict', 'Finished films with a verdict on record', a.rt, b.rt, { better: null }),
           row('With a sourced gross', 'Films with a worldwide figure on record', a.gr, b.gr, { better: null }),
           row('Industries', 'Languages of these films, most first', a.ls || null, b.ls || null, { better: null }),
@@ -336,7 +336,7 @@
         const tally = `<span class="ctal small muted">${esc(a.n)} leads ${wa.length} · ${esc(b.n)} leads ${wb.length} · level ${ties.length}${na.length ? ` · no data ${na.length}` : ''}, of ${counted.length} measures</span>`;
         const scoreNote = `${lines.join(' ')}<br>${tally}`;
         out.innerHTML = `<div class="chead">${head(a, 'l')}<span class="cvs" aria-hidden="true">vs</span>${head(b, 'r')}</div><p class="cverd">${scoreNote}</p>
-<div class="cgrid">${group('Career performance', 'SACI RANK scores every industry in one pool, out of 100; confidence reflects how many sourced films stand behind it. Verdicts count finished films only; a running film is never a hit.', career, a, b)}
+<div class="cgrid">${group('Career performance', 'SACI RANK scores every industry in one pool, out of 100; confidence reflects how many sourced films stand behind it. Verdicts count only after six months; a newer release is never a hit.', career, a, b)}
 ${group('Box-office performance', 'Worldwide gross (all territories), nominal ₹ crore as sourced, not adjusted for inflation or market size. A dash means no sourced figure; it never counts as a loss.', box, a, b)}
 ${!a.k && !b.k ? '' : group('Tamil career profile', both ? 'Six measures of Tamil films since 2000.' : 'Six measures of Tamil films since 2000. Careers outside Tamil cinema are not measured this way, so they show a dash and are not counted.', tamil, a, b, both)}
 ${group('Filmography', 'Counts give context, not a ranking, so these rows have no leader.', film, a, b, false)}</div>`;

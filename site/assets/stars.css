@@ -37,6 +37,9 @@ a.si-pa:hover{border-color:var(--line2)}
 .si-bar{display:block;width:120px;height:6px;margin:6px 0 0 auto;border-radius:99px;background:var(--nonebg)}
 .si-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold2),var(--gold))}
 .si-club td.small .badge{margin-left:4px}
+/* All India tables: home industry chip, other industries muted under it */
+.hi-b{display:inline-block;padding:2px 10px;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:99px;background:color-mix(in srgb,var(--gold) 12%,transparent);color:var(--gold);font-size:13px;font-weight:600;line-height:1.5;white-space:nowrap}
+.hi-a{display:block;margin-top:3px;color:var(--muted);font-size:12.5px;line-height:1.35}
 /* 04 · classifications */
 .si-tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp4);align-items:start}
 .si-c h3{font:600 var(--fs-lg,20px)/1.2 var(--serif);margin:6px 0 4px}

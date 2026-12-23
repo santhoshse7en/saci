@@ -10,6 +10,8 @@
   const P = new URLSearchParams(location.search);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const img = (p, w) => (p ? `https://image.tmdb.org/t/p/${w}${p}` : null);
+  // Same line as castSub in pipeline/lib/billing.mjs: the role, then a Cameo or Voice label.
+  const castSub = (c, b) => [c ? `as ${c}` : '', b === 'voice' && /voice/i.test(c ?? '') ? '' : { cameo: 'Cameo', voice: 'Voice' }[b] ?? ''].filter(Boolean).join(' · ');
   const num = n => Number(n).toLocaleString('en-IN');
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = d => (/^\d{4}-\d{2}-\d{2}$/.test(d ?? '') ? `${+d.slice(8)} ${MON[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : d ?? '');
@@ -113,7 +115,7 @@ ${actions.length ? `<p class="pf-act">${actions.map(([l, h], i) => `<a class="bt
       rank: { reason: 'SACI film ranking covers Tamil theatrical films with documented box office; this catalogue film is outside it.' },
       verdict: cm?.v ? { ...cm.v, until: fmtDate(cm.v.until) } : { status: 'unavailable', reason: 'SACI has not yet sourced a verdict for this film.' },
       tg: f.tg, ov: f.ov, wk: f.wk, md: f.md, box: cmBox, ev: cmEv, boxNote: cm ? '' : '<p class="small muted mv-ev">SACI has not yet sourced box-office figures for this film.</p>',
-      cast: f.cast.map(c => pp(c, c.c ? `as ${c.c}` : '', 'actors', 'l')), crew, crewSub: f.nc > crew.length ? `Key roles. <a href="https://www.themoviedb.org/movie/${f.id}/cast" rel="nofollow noopener">Full crew of ${num(f.nc)} on TMDB</a>` : '',
+      cast: f.cast.map(c => pp(c, castSub(c.c, c.b), 'actors', 'l')), crew, crewSub: f.nc > crew.length ? `Key roles. <a href="https://www.themoviedb.org/movie/${f.id}/cast" rel="nofollow noopener">Full crew of ${num(f.nc)} on TMDB</a>` : '',
       co: f.co.map(c => ({ n: c.n, img: img(c.lg, 'w185'), href: href.company(c.id, null, c.n), sub: 'Production', vf: ok('p', c.id) })),
       details: { 'Release date': fmtDate(f.d), Runtime: f.rt ? `${f.rt} min` : '', Genres: f.g.join(', '), 'Original language': MV.lang(f.l), 'Spoken languages': f.sl.map(MV.lang).join(', '),
         'Production countries': f.pc.map(MV.country).join(', '), Status: f.st ?? '', Industry: f.inds.map(indName).join(', ') } });
@@ -127,7 +129,7 @@ ${actions.length ? `<p class="pf-act">${actions.map(([l, h], i) => `<a class="bt
     const acting = p.credits.filter(c => c.act), directing = p.credits.filter(c => c.jobs.some(j => j.j === 'Director')), crewOnly = p.credits.filter(c => c.jobs.some(j => j.j !== 'Director'));
     const depts = new Map(); for (const c of p.credits) for (const j of c.jobs) if (j.j !== 'Director') depts.set(j.dp || 'Crew', (depts.get(j.dp || 'Crew') ?? 0) + 1);
     const yrs = p.credits.map(c => c.y).filter(Boolean), span = yrs.length ? [Math.min(...yrs), Math.max(...yrs)] : null;
-    const role = c => [c.act ? (c.act.c ? `as ${esc(c.act.c)}` : 'Actor') : '', ...c.jobs.map(j => esc(j.j))].filter(Boolean).join(' · ');
+    const role = c => [c.act ? esc(castSub(c.act.c, c.act.b) || 'Actor') : '', ...c.jobs.map(j => esc(j.j))].filter(Boolean).join(' · ');
     const rows = p.credits.map(c => ({ f: c, role: role(c), tabs: [c.act && 'acting', c.jobs.some(j => j.j === 'Director') && 'directing', ...c.jobs.filter(j => j.j !== 'Director').map(j => `d-${(j.dp || 'Crew').toLowerCase()}`)].filter(Boolean) }));
     const tabs = [['all', 'All', p.credits.length], acting.length && ['acting', 'Acting', acting.length], directing.length && ['directing', 'Directing', directing.length],
       ...[...depts].sort((a, b) => b[1] - a[1]).map(([d, n]) => [`d-${d.toLowerCase()}`, d, n])].filter(Boolean);

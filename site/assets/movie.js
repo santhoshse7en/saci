@@ -48,7 +48,7 @@
     if (v?.status === 'confirmed' || v?.status === 'reported') out.push(`Its documented verdict is ${esc(v.label)}${v.n > 1 ? `, based on ${v.n} sources` : ''}.`);
     else if (v?.status === 'disputed') out.push(`Sources disagree on its verdict; SACI shows the conservative reading, ${esc(v.label)}.`);
     if (s.mult != null && s.budget) out.push(`Its ${s.grossDisputed ? 'lower ' : ''}reported gross is ${s.mult}× its reported budget of ${s.budget}${s.budgetRange ? ` (the low end of a reported ${s.budgetRange} range, so the ratio may read high)` : ''}. Gross is ticket revenue before costs and shares, so this ratio is not profit.`);
-    if (s.run?.running) out.push(`It was released ${s.run.days} days ago and is still running; its figures and verdict are provisional.`);
+    if (s.run?.running) out.push(`It was released ${s.run.days} days ago; until six months have passed, its figures and verdict are provisional.`);
     return `<div class="tm-ov mv-sum">${out.map(p => `<p>${p}</p>`).join('')}</div>`;
   };
   // Box office: one evidence line instead of a badge on every value, and definitions on demand.
@@ -64,7 +64,7 @@
   const verdict = v => {
     if (!v) return '';
     const [w, cls, txt] = VSTAT[v.status] ?? VSTAT.unavailable;
-    const why = v.status === 'provisional' ? `Released ${v.days} days ago and still running. “${esc(v.label)}” is an early label from published sources, not a closing report; SACI leaves it out of rankings and career records until ${esc(v.until)}, six months after release.`
+    const why = v.status === 'provisional' ? `Released ${v.days} days ago. “${esc(v.label)}” is the label from published sources; SACI leaves it out of rankings and career records until ${esc(v.until)}, six months after release.`
       : v.status === 'unavailable' ? `SACI has no documented verdict for this film. ${esc(v.reason ?? '')}` : `${txt}${v.n > 1 ? ` Based on ${v.n} source reports.` : ''}`;
     return `<p class="mv-v">${v.label && v.status !== 'unavailable' ? `<span class="v v-${esc(v.label.toLowerCase().replace(/\s+/g, '-'))}">${esc(v.label)}</span> ` : ''}<span class="badge b-${cls}">${w}</span></p><p class="small muted">${why}</p>`;
   };
@@ -79,7 +79,7 @@
       r.all ? stat(`#${r.all.rank}`, 'SACI film rank', r.all.href ? `<a href="${esc(r.all.href)}">${all}</a>` : all) : '',
       r.year ? stat(`#${r.year.rank}`, `Rank in ${r.y}`, `of ${r.year.n} scored films of ${r.y}`) : ''].filter(Boolean);
     return `<dl class="pf-stats mv-stats">${stats.join('')}</dl><div class="tm-ov"><p>The SACI film score (0–100) sums up a film’s documented commercial record: its verdict, its gross against its budget, and its standing among its year’s grosses.</p>
-<p>Confidence ${pc}% (${band(r.conf)}) shows how much of that record is documented, and how strong the sources are.${r.conf < 0.4 ? ' Treat this score as indicative.' : ''}${r.provisional ? ` Provisional: the film is still running, so the score may change. ${esc(r.reason ?? '')}` : ''}</p>
+<p>Confidence ${pc}% (${band(r.conf)}) shows how much of that record is documented, and how strong the sources are.${r.conf < 0.4 ? ' Treat this score as indicative.' : ''}${r.provisional ? ` Provisional: the film was released in the last six months, so the score may change. ${esc(r.reason ?? '')}` : ''}</p>
 <p class="small muted">Wikipedia verdicts tend to run high, so absolute scores read high; compare films by rank and confidence.${r.provisional ? '' : r.reason ? ` ${esc(r.reason)}` : ''}</p></div>`;
   };
   const accolades = (w, awards = []) => w?.aw?.length ? `<div class="tw"><table class="t"><thead><tr><th scope="col">Year</th><th scope="col">Award</th><th scope="col">Category</th><th scope="col">Result</th></tr></thead><tbody>${w.aw.map(a => `<tr><td>${a.year ?? ''}</td><td>${esc(a.award ?? '')}</td><td>${esc(a.category ?? '')}</td><td>${a.result === 'won' ? 'Won' : 'Nominated'}</td></tr>`).join('')}</tbody></table></div>${wkSrc(w)}`

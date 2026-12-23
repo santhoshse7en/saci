@@ -78,5 +78,6 @@
 // "All Indian films": the first rows show, the rest open with one button (rows are server-rendered; no JS shows them hidden).
 document.querySelectorAll('#indian [data-more]').forEach(b => b.addEventListener('click', () => {
   b.closest('section').querySelectorAll('[data-more-row]').forEach(tr => { tr.hidden = false; });
+  const note = b.closest('section').querySelector('[data-more-note]'); if (note) note.textContent = note.dataset.all;
   b.parentElement.remove();
 }));

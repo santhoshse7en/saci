@@ -58,6 +58,7 @@ main>section.pf-ov{background:none;border:0;box-shadow:none;padding:0;margin-top
 /* Section header */
 .pf-hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:var(--sp2) var(--sp6);align-items:end;margin-bottom:var(--sp5)}
 .pf-hd h2{margin:4px 0 0;font:600 var(--fs-xl)/1.15 var(--serif)}
+.pf-hc{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
 .pf-hd .sub{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
 
 /* Timeline */
@@ -154,6 +155,7 @@ main>section.pf-ov{background:none;border:0;box-shadow:none;padding:0;margin-top
 .pf-cc li{display:flex;gap:var(--sp3);align-items:center}
 .pf-cc li img,.pf-av{width:40px;height:40px;flex:none;border-radius:50%;object-fit:cover;object-position:top;background:var(--raise);border:1px solid var(--line2)}
 .pf-av{display:grid;place-items:center;font:700 13px/1 var(--font);color:var(--muted)}
+.pf-cc li img.pf-lg{object-fit:contain;object-position:center;background:#fff;padding:6px}
 .pf-cc li div{display:grid;min-width:0}.pf-cc li a{font-weight:600}
 /* Return on budget */
 .pf-roi{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -262,7 +264,7 @@ main>.pf-dnav{margin:var(--sp5) 0 0;padding:8px 0;border-bottom:0;background:col
 .pf-def dl{display:grid;gap:var(--sp3);margin:var(--sp3) 0 0}
 .pf-def dt{font-weight:600;font-size:13.5px}.pf-def dd{margin:2px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5}
 .pf-def p{margin:var(--sp3) 0 0;color:var(--fg2)}
-.pf-more ul{margin-top:10px}
+.pf-more ul{margin-top:10px;text-align:left}
 .pf-hl .muted{font-weight:500;font-size:12.5px}
 
 /* Director: poster reel of the whole body of work */
