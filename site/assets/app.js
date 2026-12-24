@@ -41,8 +41,12 @@
   // ---------- search ----------
   const KIND = { p: 'People', f: 'Films', c: 'Studios', y: 'Years', x: 'Full catalogue' }, ORDER = ['p', 'f', 'c', 'y'];
   const norm = s => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9஀-௿]+/g, ' ').trim();
+  // Spelling variants of transliterated names differ mostly in doubled letters (Baahubali, Bahubali): fold them to one. Digits stay.
+  const fold = s => s.replace(/([a-z])\1+/g, '$1');
+  // 2 = every word as typed, 1 = every word once folded (a word folded below 3 letters must match as typed), 0 = no match.
+  const matchLevel = (text, folded, words) => words.every(w => text.includes(w)) ? 2 : words.every(w => { const v = fold(w); return v.length < 3 ? text.includes(w) : folded.includes(v); }) ? 1 : 0;
   let idx = null;
-  const load = () => idx || (idx = fetch('/data/search.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { idx = null; throw e; }).then(rows => rows.map(r => ({ k: r[0], n: r[1], y: r[2], u: r[3], l: r[5] ?? (r[0] === 'f' ? 'Film' : ''), t: norm(`${r[1]} ${r[4] ?? ''}`), nt: norm(r[1]) }))));
+  const load = () => idx || (idx = fetch('/data/search.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { idx = null; throw e; }).then(rows => rows.map(r => ({ k: r[0], n: r[1], y: r[2], u: r[3], l: r[5] ?? (r[0] === 'f' ? 'Film' : ''), t: norm(`${r[1]} ${r[4] ?? ''}`), nt: norm(r[1]) })).map(r => ({ ...r, ft: fold(r.t) }))));
   const mark = (name, words) => { // highlight matched words in the display name, safely
     let html = esc(name); for (const w of words.filter(w => w.length > 1)) html = html.replace(new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig'), '<mark>$1</mark>'); return html;
   };
@@ -74,9 +78,9 @@
       if (!idx) render(false, 'Loading search…');
       let rows; try { rows = await load(); } catch { items = []; return render(false, 'Search is unavailable right now. Please try again.'); }
       if (norm(q.value) !== t) return; // a newer keystroke owns the list
-      const hit = rows.filter(r => (!kinds || kinds.includes(r.k)) && words.every(w => r.t.includes(w)));
+      const lv = new Map(), hit = rows.filter(r => { if (kinds && !kinds.includes(r.k)) return false; const m = matchLevel(r.t, r.ft, words); if (m) lv.set(r, m); return m > 0; });
       const score = r => (r.nt === t ? 0 : r.nt.startsWith(t) ? 1 : r.nt.split(' ').some(w => w.startsWith(words[0])) ? 2 : 3) - (r.l.includes('#') ? 0.5 : 0);
-      hit.sort((a, b) => score(a) - score(b) || a.nt.length - b.nt.length || String(b.y).localeCompare(String(a.y)));
+      hit.sort((a, b) => lv.get(b) - lv.get(a) || score(a) - score(b) || a.nt.length - b.nt.length || String(b.y).localeCompare(String(a.y)));
       // Up to 5 per group, 14 in all, groups in a fixed order.
       const per = new Map(); for (const r of hit) { const g = per.get(r.k) ?? []; if (g.length < 5) g.push(r); per.set(r.k, g); }
       items = ORDER.flatMap(k => per.get(k) ?? []).slice(0, 14);
