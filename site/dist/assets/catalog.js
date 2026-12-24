@@ -42,7 +42,7 @@
   // Same markup as refLinks in pipeline/12_site.mjs: icon buttons from /assets/icons.svg, the name as screen-reader text.
   const refIcon = t => { const k = /site/i.test(t) ? 'web' : t.toLowerCase(); return `<svg class="xi xi-${k}" aria-hidden="true" focusable="false"><use href="${ICONS}#i-${k}"/></svg>`; };
   const refsHtml = l => { const r = l.filter(([t, u]) => u && /site/i.test(t)); return r.length ? `<p class="pf-ext"><span class="pf-exl">Links</span>${r.map(([t, u]) => `<a class="xref" href="${esc(u)}" rel="nofollow noopener" title="${esc(t)}">${refIcon(t)}<span class="sr">${esc(t)}</span></a>`).join('')}</p>` : ''; };
-  // Instagram (`fl`) and X (`flx`, with its source label) followers of a director or studio, same markup as followersMeta in pipeline/12_site.mjs.
+  // Instagram (`fl`) and X (`flx`, with its source label) followers of a director or studio (an actor has X only), same markup as followersMeta in pipeline/12_site.mjs.
   const socialDt = n => `<span class="pf-soc" title="${n} followers">${refIcon(n)}<span class="sr">${n} </span>followers</span>`;
   const followers = (x, g) => [...(x ? [[socialDt('Instagram'), `<span title="${x.n.toLocaleString('en-US')} followers">${esc(x.s)}</span><small>${x.u ? 'no verified badge · ' : ''}${esc(fmtDate(x.d))}</small>`]] : []), ...(g ? [[socialDt('X'), `${esc(g.s)}<small class="pf-src">${esc(g.l)} · ${esc(fmtDate(g.d))}</small>`]] : [])];
   const hero = ({ cls = '', bg = '', media, name, roles, meta, actions, refs }) => `<div class="pf-hero${cls}">${bg}${media}<div class="pf-id"><h1>${esc(name)}</h1>
