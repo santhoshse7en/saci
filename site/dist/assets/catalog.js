@@ -4,6 +4,8 @@
 // Descriptive, plus a research film's resolved gross, budget and verdict (`cm`, export step 11). No ratings or scores. One page per record: a film, person or company with a
 // SACI page links there, and its /cinema/ page redirects there (SACI profiles carry the whole Indian career).
 (() => {
+  // '' at a domain root; '/saci' where the site is published under a folder (GitHub Pages), read from this script's own address.
+  const BASE = new URL(document.currentScript?.src ?? '/assets/', location.href).pathname.replace(/\/assets\/.*$/, '');
   const V = (document.currentScript?.src.match(/[?&]v=([^&#]+)/) ?? [])[1], ICONS = `/assets/icons.svg${V ? `?v=${V}` : ''}`; // the page's asset version
   const root = document.querySelector('.cat[data-cat]'); if (!root) return;
   const KIND = root.dataset.cat, INDS = JSON.parse(root.dataset.inds), SH = JSON.parse(root.dataset.shards), SEC = JSON.parse(root.dataset.sections || '{}');
@@ -22,11 +24,11 @@
   const slug = s => String(s ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '');
   const section = r => (r.credits.filter(c => c.jobs.some(j => j.j === 'Director')).length > r.credits.filter(c => c.act).length ? 'directors' : 'actors');
   // A person link from a list carries the role it was listed in; the server settles a wrong section with a 301.
-  const path = (k, id, n, sec) => `/${k === 'person' ? sec ?? 'actors' : k === 'company' ? 'studios' : 'movie'}/${[slug(n), id].filter(Boolean).join('-')}`;
+  const path = (k, id, n, sec) => `${BASE}/${k === 'person' ? sec ?? 'actors' : k === 'company' ? 'studios' : 'movie'}/${[slug(n), id].filter(Boolean).join('-')}`;
   const href = { film: (id, saci, n) => saci ?? path('film', id, n), person: (id, saci, n, sec) => saci ?? path('person', id, n, sec), company: (id, saci, n) => saci ?? path('company', id, n) };
   // The person and studio templates are served under /actors, /directors or /studios: highlight that header item.
-  const navTo = sec => document.querySelectorAll('nav[aria-label=Main] a').forEach(l => (l.getAttribute('href') === `/${sec}` ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current')));
-  const crumbs = (sec, n) => `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/${sec}">${esc(SEC[sec] ?? sec)}</a> › <span aria-current="page">${esc(n)}</span></nav>`;
+  const navTo = sec => document.querySelectorAll('nav[aria-label=Main] a').forEach(l => (l.getAttribute('href') === `${BASE}/${sec}` ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current')));
+  const crumbs = (sec, n) => `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="${BASE}/${sec}">${esc(SEC[sec] ?? sec)}</a> › <span aria-current="page">${esc(n)}</span></nav>`;
   // A record reached by an old /cinema/<kind>?id= link or another slug settles on its one path.
   const canon = (k, id, n, sec) => { const p = path(k, id, n, sec); if (location.pathname !== p) history.replaceState(null, '', p + location.hash); document.querySelector('link[rel=canonical]')?.setAttribute('href', location.origin + p); };
   const cache = new Map(), json = u => cache.get(u) ?? cache.set(u, fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).get(u);
@@ -229,7 +231,7 @@ ${sec('credits', 'Credits', 'Filmography', filmo(c.films.map(f => ({ f, tabs: []
     setMeta(`${st.ind === 'all' ? 'Indian' : INDS[st.ind].name} ${noun}`, `Every ${where} ${noun.replace(/s$/, '')} in the SACI catalogue, from TMDB.`);
   }
 
-  const id = location.pathname.match(/^\/(?:movie|person|company|actors|directors|studios)\/(?:[^/]*-)?(\d+)\/?$/)?.[1] ?? P.get('id') ?? P.get('slug')?.match(/(\d+)$/)?.[1];
+  const id = location.pathname.slice(BASE.length).match(/^\/(?:movie|person|company|actors|directors|studios)\/(?:[^/]*-)?(\d+)\/?$/)?.[1] ?? P.get('id') ?? P.get('slug')?.match(/(\d+)$/)?.[1];
   const run = { film: () => film(id), person: () => person(id), company: () => company(id), browse }[KIND];
   if (KIND !== 'browse' && !/^\d+$/.test(id ?? '')) return fail('This link does not name a catalogue record.');
   run().catch(() => fail('The catalogue could not be loaded. Please try again.'));

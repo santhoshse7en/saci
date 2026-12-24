@@ -3,6 +3,8 @@
 // by the workflow (the committed site/dist is never changed). Usage: node .github/pages-base.mjs site/dist /saci
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
 const [dir, base] = process.argv.slice(2);
 if (!dir || !/^\/[\w.-]+$/.test(base ?? '')) { console.error('usage: pages-base.mjs <dir> /<base>'); process.exit(1); }
@@ -25,3 +27,18 @@ const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) 
 } };
 walk(dir);
 console.log(`pages-base: ${hits} paths in ${files} files prefixed with ${base}`);
+
+// Catalogue records without a pre-rendered page (functions/ on Cloudflare): see pages-catalogue.js.
+const here = path.dirname(fileURLToPath(import.meta.url)), lib = path.join(here, '../pipeline/lib'), assets = path.join(dir, 'assets');
+for (const m of ['catapi.mjs', 'routes.mjs']) fs.copyFileSync(path.join(lib, m), path.join(assets, m));
+const shim = fs.readFileSync(path.join(here, 'pages-catalogue.js'), 'utf8').replace("'__BASE__'", JSON.stringify(base));
+fs.writeFileSync(path.join(assets, 'pages-catalogue.js'), shim);
+const ver = createHash('sha256').update(shim).digest('hex').slice(0, 8);
+const insert = (file, before, attr) => {
+  const p = path.join(dir, file), src = fs.readFileSync(p, 'utf8');
+  if (src.split(before).length !== 2) throw new Error(`pages-base: expected one "${before}" in ${file}`);
+  fs.writeFileSync(p, src.replace(before, s => `<script src="${base}/assets/pages-catalogue.js?v=${ver}"${attr}></script>${s}`));
+};
+insert('404.html', '<title>', ' data-404');
+for (const k of ['film', 'person', 'company', 'browse']) insert(`cinema/${k}.html`, `<script src="${base}/assets/catalog.js`, ' defer');
+console.log('pages-base: catalogue fallback added to 404.html and 4 templates');
