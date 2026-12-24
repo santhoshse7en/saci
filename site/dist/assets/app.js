@@ -50,7 +50,8 @@
   const mark = (name, words) => { // highlight matched words in the display name, safely
     let html = esc(name); for (const w of words.filter(w => w.length > 1)) html = html.replace(new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig'), '<mark>$1</mark>'); return html;
   };
-  $$('.search:not([data-plain])').forEach((box, bi) => {
+  let sN = 0; // search boxes across the page and any industry block loaded later (unique list ids)
+  const initSearch = root => $$('.search:not([data-plain])', root).forEach(box => { const bi = sN++;
     const q = $('input', box), out = $('ul', box);
     if (!q || !out) return;
     out.id ||= `sr${bi}`; out.setAttribute('role', 'listbox'); out.setAttribute('aria-label', 'Search results');
@@ -95,6 +96,7 @@
     });
     document.addEventListener('click', e => { if (!box.contains(e.target)) { items = []; render(); } });
   });
+  initSearch(document);
 
   // ---------- tables: keyboard-accessible sorting, text filter and column facets ----------
   const cellVal = (tr, col) => { const s = tr.children[col]?.textContent.trim() ?? ''; const n = parseFloat(s.replace(/[₹,#]/g, '')); return Number.isNaN(n) ? s.toLowerCase() : n; };
@@ -168,7 +170,7 @@
   });
   initTabs(document);
   // An industry block loaded on demand (ranking pages) gets the same table and tab behaviour.
-  window.SACIinit = root => { initTables(root); initTabs(root); };
+  window.SACIinit = root => { initTables(root); initTabs(root); initDnav(root); initSearch(root); };
 
   // One fixed tooltip for every chart: centred above the point, flipped below near the top, kept inside the window.
   let sharedTip;
@@ -393,8 +395,8 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
   });
 
   // ---------- in-page nav (releases decades, profile sections): marks the section in view and keeps its link visible ----------
-  if ('IntersectionObserver' in window) $$('.dnav ol').forEach(dnav => {
-    const links = new Map($$('a', dnav).map(a => [a.hash.slice(1), a])), seen = new Set();
+  const initDnav = root => 'IntersectionObserver' in window && $$('.dnav ol', root).forEach(dnav => {
+    const links = new Map($$('a', dnav).map(a => [a.hash.slice(1), a])), seen = new Set(), first = dnav.hasAttribute('data-first');
     let now = null, held = null, reached = false; // held: the link just clicked keeps the mark while its section is in view
     const mark = id => {
       if (id === now) return; now = id;
@@ -405,13 +407,16 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
     const io = new IntersectionObserver(es => {
       es.forEach(e => e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id));
       if (held) { if (seen.has(held)) { reached = true; return; } if (!reached) return; held = null; }
+      // Short rows (data-first, the release decades): the first one showing below the sticky nav.
+      if (first) { const k = [...links.keys()].find(k => seen.has(k)); if (k) mark(k); return; }
       // The lower section in the band is the one being read; of sections side by side, the first.
       const at = [...links.keys()].filter(k => seen.has(k)).map(k => [k, document.getElementById(k).getBoundingClientRect().top]), low = Math.max(...at.map(x => x[1]));
       const cur = at.find(x => low - x[1] < 4); if (cur) mark(cur[0]);
-    }, { rootMargin: '-140px 0px -55% 0px' });
+    }, { rootMargin: `-${first ? 235 : 140}px 0px -55% 0px` });
     links.forEach((a, id) => { const el = document.getElementById(id); if (el) io.observe(el); a.addEventListener('click', () => { held = id; reached = seen.has(id); mark(id); }); });
     ['wheel', 'touchmove'].forEach(t => addEventListener(t, () => { held = null; }, { passive: true }));
   });
+  initDnav(document);
 })();
 
 // Global industry selector (#gind toggle-button row in the sticky filter bar under the header; hidden on Home) driving the shared filter (rendered by page() as .indf). One behaviour for

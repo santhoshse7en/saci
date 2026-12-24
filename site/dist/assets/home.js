@@ -11,6 +11,11 @@
     let touch = false, held = null;
     chart.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; held = touch ? chart.querySelector('li.on a') : null; }, true);
     chart.addEventListener('click', e => { const a = e.target.closest('a[data-y]'); if (a && touch && a !== held) { e.preventDefault(); show(a); } });
+    // One tab stop for the whole chart: arrow keys, Home and End move between years. Without JS every bar is a tab stop.
+    const bars = [...chart.querySelectorAll('a[data-y]')], stop = a => bars.forEach(b => { b.tabIndex = b === a ? 0 : -1; });
+    stop(bars.at(-1));
+    chart.addEventListener('focusin', e => { const a = e.target.closest('a[data-y]'); if (a) stop(a); });
+    chart.addEventListener('keydown', e => { const i = bars.indexOf(e.target), j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: bars.length - 1 }[e.key]; if (i < 0 || j === undefined) return; e.preventDefault(); bars[Math.max(0, Math.min(bars.length - 1, j))].focus(); });
     box.scrollLeft = box.scrollWidth; // narrow screens start at the latest years
   }
   const tabs = [...document.querySelectorAll('.hm-tabs [role=tab]')]; if (!tabs.length) return;

@@ -201,11 +201,11 @@ ${sec('credits', 'Credits', 'Filmography', filmo(c.films.map(f => ({ f, tabs: []
     const intro = [...root.children].filter(el => !el.classList.contains('cat-load')).map(el => el.outerHTML).join('');
     // One page of one list from the server (same filters and sorts as the controls below).
     const list = o => { const s = { ...st, ...o }, u = new URLSearchParams({ ind: s.ind, kind: s.kind, p: s.page }); if (s.q) u.set('q', s.q); if (s.sort) u.set('sort', s.sort); if (s.y && s.kind === 'films') u.set('y', s.y); return json(`/data/cat/list?${u}`); };
-    // A search with no list named opens the list that answers it best (`fit`, lib/catapi.mjs); the first one wins a tie.
+    // A search with no list named opens the list that answers it best (`fit`: level, then matching names; lib/catapi.mjs); the first one wins a tie.
     if (!KINDS.some(([k]) => k === st.kind)) {
       st.kind = 'films';
-      let best = 0;
-      if (st.q) for (const k of ['actors', 'directors', 'films', 'companies']) { const r = await list({ kind: k, page: 1 }); if (r.fit > best) { best = r.fit; st.kind = k; } if (best === 3) break; }
+      let best = [0, 0];
+      if (st.q) for (const k of ['actors', 'directors', 'films', 'companies']) { const r = await list({ kind: k, page: 1 }); if (r.fit[0] > best[0] || (r.fit[0] === best[0] && r.fit[1] > best[1])) { best = r.fit; st.kind = k; } if (best[0] === 5) break; }
     }
     const counts = st.ind === 'all' ? { films: meta.totals.films, actors: null, directors: null, companies: null } : meta.counts[st.ind] ?? {};
     const url = o => { const s = { ...st, ...o }, u = new URLSearchParams(); u.set('ind', s.ind); u.set('kind', s.kind); if (s.q) u.set('q', s.q); if (s.sort) u.set('sort', s.sort); if (s.y && s.kind === 'films') u.set('y', s.y); if (s.page > 1) u.set('p', s.page); return `/cinema/browse?${u}`; };

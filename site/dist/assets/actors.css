@@ -56,6 +56,7 @@
 .ar-t2 .ar-n .av{width:48px;height:48px}.ar-t2 .ar-r{font-size:20px;color:var(--fg2)}
 .ar-t1 td{padding-block:14px;background:color-mix(in srgb,var(--gold) 6%,transparent)}
 .ar-t1 .ar-n .av{width:64px;height:64px;box-shadow:0 0 0 2px var(--gold2)}.ar-t1 .ar-n a{font:600 21px/1.2 var(--serif)}
+.ar-t1 .ar-sub,.ar-box .hi-b{color:color-mix(in srgb,var(--gold) 82%,var(--fg))} /* gold on a gold tint: 4.5:1 in the light theme too */
 .ar-t1 .ar-r{font-size:28px;color:var(--gold)}.ar-t1 .ar-s b{font-size:24px;color:var(--gold)}
 .ar-t.flat .ar-t1 td{padding-block:8px;background:none}.ar-t.flat .ar-n .av{width:36px;height:36px;box-shadow:none}.ar-t.flat .ar-n a{font:600 15px/1.5 var(--font)}.ar-t.flat .ar-r{font-size:17px;color:var(--muted)}.ar-t.flat .ar-s b{font-size:17px;color:var(--fg)}
 .ar-act{white-space:nowrap;text-align:right!important}
@@ -98,17 +99,19 @@
 
 /* compare tray */
 .ar-tray{position:fixed;left:50%;bottom:16px;z-index:55;display:flex;align-items:center;gap:var(--sp3);max-width:calc(100vw - 24px);padding:10px 12px;transform:translateX(-50%);border:1px solid var(--line2);border-radius:var(--r3);background:var(--raise);box-shadow:0 18px 48px rgba(0,0,0,.45)}
-.ar-tray[hidden]{display:none}.ar-traying .foot{padding-bottom:96px}
+.ar-tray[hidden]{display:none}html:has(.ar-traying){scroll-padding-bottom:104px} /* a focused control is never under the tray */.ar-traying .foot{padding-bottom:96px}
 .ar-slots{display:flex;gap:var(--sp2);min-width:0}
 .ar-slot{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;padding:6px 12px;border:1px dashed var(--line2);border-radius:99px;background:none;color:var(--muted);font:500 14px/1.2 var(--font);text-align:left}
 button.ar-slot{border-style:solid;color:var(--fg);cursor:pointer}button.ar-slot:hover{border-color:var(--gold)}.ar-slot img{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 20%}
 
+/* wide screens: the top-three note sits beside the heading, not under it */
+@media (min-width:1101px){.ar-top{display:flex;justify-content:space-between;align-items:center;gap:var(--sp7)}.ar-top>div{flex:none}.ar-top .si-h{margin-bottom:0}.ar-top .ar-rule{max-width:92ch;margin:0;text-wrap:pretty}}
 @media (max-width:1100px){.ar-qs{grid-template-columns:repeat(2,minmax(0,1fr))}.ar-t td,.ar-t th{padding-inline:8px}.ar-sort{margin-left:0}}
 @media (max-width:900px){.ar-hero{padding:28px 24px 0;gap:var(--sp4)}.ar-hero .hcopy{padding-bottom:0}.ar-form{grid-template-columns:1fr}}
 /* Narrow screens: each table row becomes a stacked entry with labelled values; nothing scrolls sideways. */
-@media (max-width:820px){
+@media (max-width:900px){
 .ar-ft{display:inline-flex}.ar-q{max-width:none}.ar-fs{display:none;order:3;width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.ar-tools.open .ar-fs{display:grid}.ar-fs label{width:auto}.ar-sort{order:2;flex:1 1 100%;width:auto}
-.ar-t,.ar-t tbody{display:block}.ar-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ar-t,.ar-t tbody{display:block}.ar-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ar-t thead button{visibility:hidden} /* no focus on what is not shown: "Sort by" does this job here */
 .ar-t tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--sp3);padding:12px 0;border-bottom:1px solid var(--line)}.ar-t tbody tr[hidden]{display:none}
 .ar-t tbody td,.ar-t .ar-t1 td,.ar-t.flat .ar-t1 td{padding:0;border:0;background:none}
 .ar-t .ar-r{width:28px;text-align:left}.ar-t .ar-n{flex:1 1 calc(100% - 170px)}.ar-t .ar-s{max-width:104px}
@@ -122,6 +125,7 @@ button.ar-slot{border-style:solid;color:var(--fg);cursor:pointer}button.ar-slot:
 .ar-box .t td[data-l]::before,.ar-lazy .t td[data-l]::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--muted)}
 .ar-box .si-life tbody tr{position:relative}.ar-box .t.si-life td:first-child{position:absolute;right:14px;top:20px;font:600 18px/1 var(--serif);color:var(--muted)}.ar-box .si-bar{margin-left:0}
 .ar-p a,.si-cn a,.ar-qs a,.ar-facts a,.ar-m p a{display:inline-block;padding:4px 0}.ar-box td>a,.si-yf a,.si-cl a{display:inline-block;padding:2px 0}}
+@media (min-width:601px) and (max-width:900px){.ar-t .ar-cf{margin-left:0}}
 @media (max-width:600px){.ar-hero{padding:22px 18px 0}.ar-hero h1{font-size:clamp(26px,8.6vw,32px)}.ar-hero .ctas{margin-top:var(--sp4)}.ar-hero .ctas .btn{padding-inline:16px}.ar-stats{gap:var(--sp3) var(--sp5);margin-top:var(--sp4)}.ar-stats dd{font-size:21px}
 .ar-hero .sp-ph{width:64px}.ar-hero .sp-1 .sp-ph{width:84px}.ar-hero .sp-1 .sp-pl{height:52px}.ar-hero .sp-2 .sp-pl{height:40px}.ar-hero .sp-pl{height:30px}
 .ar-qs{grid-template-columns:1fr}.ar-t1 .ar-n .av{width:52px;height:52px}.ar-t1 .ar-n a{font-size:18px}

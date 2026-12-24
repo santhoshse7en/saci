@@ -23,14 +23,19 @@ export const nameMatch = (name, q) => {
   const folded = fold(text); return words.every(w => { const v = fold(w); return v.length < 3 ? text.includes(w) : folded.includes(v); }) ? 1 : 0;
 };
 
-// How well a list answers a search, for picking which list to open: 3 = a name whose words start with the typed words,
-// 2 = the same on a close spelling, 1 = letters inside a word only, 0 = no match.
+// How well a list answers a search, for picking which list to open: [level, names at stake].
+// Level 5 = a name that is the search, 4 = one that begins with it, 3 = one whose words start with the typed words,
+// 2 = the same on a close spelling, 1 = letters inside a word only, 0 = no match. On an equal level the list with more
+// matching names answers better ("bahubali": five films, one actor); two full names tie, and the first list keeps it.
 const listFit = (rows, q) => {
-  if (!norm(q)) return 0;
-  const starts = (text, words) => words.every(w => ` ${text}`.includes(` ${w}`)), words = norm(q).split(' '), close = words.map(fold), usable = close.every(w => w.length > 2);
-  let fit = rows.length ? 1 : 0;
-  for (const r of rows) { const t = norm(r[1]); if (starts(t, words)) return 3; if (usable && starts(fold(t), close)) fit = 2; }
-  return fit;
+  const typed = norm(q); if (!typed || !rows.length) return [0, 0];
+  const starts = (text, words) => words.every(w => ` ${text}`.includes(` ${w}`)), words = typed.split(' '), close = words.map(fold), usable = close.every(w => w.length > 2);
+  let level = 1, asTyped = 0, near = 0;
+  for (const r of rows) {
+    const t = norm(r[1]); if (t === typed) return [5, 0];
+    if (starts(t, words)) { asTyped++; level = Math.max(level, t.startsWith(typed) ? 4 : 3); } else if (usable && starts(fold(t), close)) near++;
+  }
+  return asTyped ? [level, asTyped] : near ? [2, near] : [1, rows.length];
 };
 
 // Who may read: a same-origin fetch from a SACI page (Sec-Fetch-Site, else Referer) by a browser-like client.

@@ -15,7 +15,7 @@
 .hm-first{border-top:0;padding-top:0;scroll-margin-top:28px}
 .hm-h{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--sp3) var(--sp6);margin-bottom:clamp(22px,2.4vw,34px)}
 .hm-h h2,.hm-trt h2{font:600 clamp(26px,2.7vw,38px)/1.12 var(--serif);letter-spacing:-.015em}
-.hm .hm-sub{margin:10px 0 0;max-width:76ch;font-size:var(--fs-md);line-height:1.6;color:color-mix(in srgb,var(--muted) 70%,var(--fg))}
+.hm .hm-sub{margin:10px 0 0;text-wrap:pretty;max-width:76ch;font-size:var(--fs-md);line-height:1.6;color:color-mix(in srgb,var(--muted) 70%,var(--fg))}
 .hm-cap{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
 .hm .more{margin:0}.hm a.more{display:inline-flex;align-items:center;min-height:28px}
 .hm h3{font:600 var(--fs-xl)/1.2 var(--serif);letter-spacing:-.01em}
@@ -66,14 +66,15 @@ a:hover>.hm-po img{transform:scale(1.03)}
 .hm-yc-h{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--fg2)}
 .hm-key{display:inline-flex;align-items:center;gap:7px}.hm-key i{width:11px;height:11px;border-radius:2px;background:var(--en)}.hm-key i.s{background:var(--gold)}
 .hm-read{margin:10px 0 0;min-height:1.6em;font-size:var(--fs-sm);color:var(--fg2)}.hm-read b{margin-right:6px;font:600 var(--fs-lg)/1 var(--serif);color:var(--fg)}
-.hm-plot{position:relative;padding-top:18px}
-.hm-plot ol{position:relative;display:flex;align-items:flex-end;gap:3px;padding-left:44px}
+/* The axis sits outside the scroller, so its labels stay put when a narrow screen scrolls the bars. */
+.hm-plot{--ph:clamp(200px,20vw,290px);position:relative;padding:18px 0 0 48px}
+.hm-plot ol{position:relative;display:flex;align-items:flex-end;gap:3px}
 .hm-plot li{flex:1 1 0;min-width:0;text-align:center}
-.hm-plot li a{display:flex;align-items:flex-end;height:clamp(200px,20vw,290px);border-bottom:1px solid var(--line2)}
+.hm-plot li a{display:flex;align-items:flex-end;height:var(--ph);border-bottom:1px solid var(--line2)}
 .hm-plot li i{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--en);opacity:.82;transition:opacity .15s}
 .hm-plot li.s i{background:var(--gold)}.hm-plot li a:hover i,.hm-plot li a:focus-visible i,.hm-plot li.on i{opacity:1;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--fg2)}
 .hm-plot li>span{display:block;height:22px;padding-top:5px;font-size:12px;line-height:1.3;color:var(--muted);white-space:nowrap;margin:0 -12px}
-.hm-grid{position:absolute;left:0;right:0;top:18px;bottom:23px}
+.hm-grid{position:absolute;left:0;right:0;top:18px;height:var(--ph)}
 .hm-grid span{position:absolute;left:0;right:0;border-top:1px solid var(--line);font-size:11px;line-height:1.3;color:var(--muted);font-variant-numeric:tabular-nums}
 .hm-sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin-top:clamp(28px,3vw,44px)}
 .hm-st{display:flex;flex-direction:column;gap:18px;padding:0 clamp(18px,2.2vw,36px);min-width:0}
@@ -87,6 +88,10 @@ a:hover>.hm-po img{transform:scale(1.03)}
 .hm-hb li,.hm-next li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px}
 .hm-hb .av,.hm-next .av{width:44px;height:44px}
 .hm li a:not(.more,.btn){color:var(--fg);font-weight:600}
+/* A ranked row is one target: its name link covers the portrait and the figure too. */
+.hm-hb li,.hm-next li,.hm-b li,.hm-lt li,.hm-pl li{position:relative}
+:is(.hm-hb,.hm-next,.hm-b,.hm-lt,.hm-pl) li a::after{content:"";position:absolute;inset:0}
+:is(.hm-hb,.hm-next,.hm-b,.hm-lt,.hm-pl) li a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .hm-hn{display:grid;gap:7px;font-weight:600;font-size:var(--fs-sm)}.hm-hn i{height:5px}
 .hm-hv{display:grid;text-align:right;line-height:1.35;font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
 .hm-next span{display:grid;line-height:1.35;font-size:var(--fs-sm)}.hm-next b{font-size:var(--fs-sm);font-weight:600;color:var(--gold)}
@@ -94,12 +99,13 @@ a:hover>.hm-po img{transform:scale(1.03)}
 /* ---------- 3 leaders ---------- */
 .hm-bs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .hm-b{padding:0 clamp(16px,2.2vw,36px);min-width:0}.hm-b:first-child{padding-left:0}.hm-b:last-child{padding-right:0}.hm-b+.hm-b{border-left:1px solid var(--line)}
+.hm-bs-n{margin-top:22px;max-width:92ch}
 .hm-bh{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp3);margin-bottom:14px}
 .hm-b li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
 .hm-b li>.av{width:56px;height:56px}
 .hm-b li:first-child{grid-template-columns:112px minmax(0,1fr) auto;gap:18px;padding:0 0 18px;border-top:0}.hm-b li:first-child>.av{width:112px;height:112px;border:2px solid var(--gold)}
-.hm-bn{position:relative;display:grid;padding-left:22px;font-weight:600;line-height:1.3;min-width:0;overflow-wrap:anywhere}
-.hm-bi{position:absolute;left:0;top:0;color:var(--gold);font:600 var(--fs-md)/1.3 var(--serif)}
+.hm-bn{display:grid;grid-template-columns:22px minmax(0,1fr);font-weight:600;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.hm-bn small{grid-column:2}.hm-bi{color:var(--gold);font:600 var(--fs-md)/1.3 var(--serif)}
 .hm-b li>b{font-variant-numeric:tabular-nums;font-size:var(--fs-lg)}
 .hm-b li:first-child .hm-bn{font:600 clamp(19px,1.7vw,25px)/1.15 var(--serif)}.hm-b li:first-child .hm-bn small{margin-top:4px;font-family:var(--font);font-weight:400}.hm-b li:first-child .hm-bi{font-size:inherit;line-height:inherit}
 .hm-b li:first-child>b{font:600 clamp(26px,2.4vw,36px)/1 var(--serif);color:var(--gold)}
@@ -163,8 +169,7 @@ html:not(.js) .hm-ex{grid-template-columns:minmax(0,1fr)}
 .hm-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.hm-stats li:nth-child(4){border-left:0}.hm-stats li:nth-child(4) a{padding-left:0}.hm-stats li:nth-child(n+4){border-top:1px solid rgba(255,255,255,.1)}
 .hm-lead,.hm-lt,.hm-dc,.hm-tr{grid-template-columns:minmax(0,1fr)}
 .hm-ms{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
-.hm-b li:first-child{grid-template-columns:72px minmax(0,1fr) auto;gap:14px}.hm-b li:first-child>.av{width:72px;height:72px}
-.hm-new{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:28px}}
+.hm-b li:first-child{grid-template-columns:72px minmax(0,1fr) auto;gap:14px}.hm-b li:first-child>.av{width:72px;height:72px}}
 @media (max-width:1000px){
 .hm-top{grid-template-columns:minmax(0,1fr)}.hm-rec{max-width:640px}
 .hm-sts,.hm-bs{grid-template-columns:minmax(0,1fr)}
@@ -173,7 +178,12 @@ html:not(.js) .hm-ex{grid-template-columns:minmax(0,1fr)}
 /* The industry list becomes a swipeable row of names above the panel; the size bars need the wide layout. */
 .hm-ex{grid-template-columns:minmax(0,1fr)}
 .hm-tabs{display:flex;gap:8px;overflow-x:auto;margin:0 calc(-1 * var(--gutter));padding:2px var(--gutter) 10px;scrollbar-width:thin}
-.hm-tabs button{display:flex;flex:none;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line2);border-radius:99px}.hm-tabs button[aria-selected=true]{border-color:var(--gold)}.hm-tabs i{display:none}}
+.hm-tabs button{display:flex;flex:none;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line2);border-radius:99px}.hm-tabs button[aria-selected=true]{border-color:var(--gold)}.hm-tabs i{display:none}
+.hm-new{display:flex;overflow-x:auto;margin:0 calc(-1 * var(--gutter))!important;padding:2px var(--gutter) 12px!important;gap:14px;scroll-snap-type:x proximity;scroll-padding-left:var(--gutter);scrollbar-width:thin}.hm-new li{flex:0 0 184px;scroll-snap-align:start}}
+/* Tablets only: a finding's chart sits beside its explanation, and a board's leader beside its runners-up. */
+@media (min-width:641px) and (max-width:1000px){
+.hm-st{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:14px 32px}.hm-st>h3{grid-column:1/-1}.hm-st>:nth-child(2){grid-row:2/4}.hm-st>p{margin:0}.hm-st>.more{margin:0;align-self:start}
+.hm-b ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;align-items:center}.hm-b li:first-child{grid-row:1/3;padding:0}.hm-b li:nth-child(2){border-top:0}}
 
 /* ---------- mobile ---------- */
 @media (max-width:640px){
@@ -183,7 +193,7 @@ html:not(.js) .hm-ex{grid-template-columns:minmax(0,1fr)}
 .hm-rec ol{gap:10px}.hm-rec li:first-child .hm-ft{font-size:var(--fs-md)}.hm-rec li:first-child .hm-fv,.hm-rec .hm-fv{font-size:13px;line-height:1.35}.hm-rec .hm-ft{font-size:14px}
 .hm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-stats li a,.hm-stats li:nth-child(4) a{padding:14px 10px 16px 14px}.hm-stats li:nth-child(odd){border-left:0}.hm-stats li:nth-child(odd) a{padding-left:0}.hm-stats li:nth-child(4){border-left:1px solid rgba(255,255,255,.1)}.hm-stats li:nth-child(n+3){border-top:1px solid rgba(255,255,255,.1)}
 .hm-lead{padding:20px 16px}
-.hm-scroll{overflow-x:auto;margin-right:-16px;scrollbar-width:thin}.hm-plot{width:760px;padding-right:16px}.hm-plot li a{height:200px}
+.hm-scroll{overflow-x:auto;margin-right:-16px;scrollbar-width:thin}.hm-plot{--ph:200px}.hm-plot ol{width:700px;padding-right:16px}
 .hm-bar{grid-template-columns:60px minmax(0,1fr) 40px 70px}
 .hm-lt li{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.hm-lt i{grid-column:1/-1;grid-row:2;height:8px}.hm-lt small{grid-column:1/-1;text-align:left;grid-row:3}
 .hm-go a{padding:14px}
@@ -191,5 +201,5 @@ html:not(.js) .hm-ex{grid-template-columns:minmax(0,1fr)}
 .hm-ms{grid-template-columns:minmax(0,1fr);gap:16px}.hm-ms .hm-np{padding:4px;font-size:11px}.hm-ms a{grid-template-columns:76px minmax(0,1fr);align-items:center}.hm-mt{border-top:0;padding:0}.hm-ms li+li{border-top:1px solid var(--line);padding-top:16px}
 /* Decades turn into rows: twelve columns would be too thin to label. */
 .hm-dc ol{display:grid;gap:8px}.hm-dc li{height:auto;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:10px;text-align:left}.hm-dc li span:first-child{order:0;padding:0;border:0}.hm-dc li i{width:var(--v);height:10px;margin:0;border-radius:0 3px 3px 0}.hm-dc li b{order:2;text-align:right}
-.hm-new{display:flex;overflow-x:auto;margin:0 calc(-1 * var(--gutter))!important;padding:2px var(--gutter) 12px!important;gap:14px;scroll-snap-type:x proximity;scroll-padding-left:var(--gutter);scrollbar-width:thin}.hm-new li{flex:0 0 148px;scroll-snap-align:start}
+.hm-new li{flex-basis:148px}
 .hm-pr{grid-template-columns:minmax(0,1fr)}}
