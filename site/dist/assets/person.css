@@ -410,3 +410,14 @@ main>.pf-scope{margin:var(--sp6) 0 0}main>.pf-scope+section.pf-ov{margin-top:var
 @media (min-width:901px){.pf-rset:not(.pf-rs-acting){max-width:calc(var(--n)*50% - var(--sp4)/2)}} /* a lone card stays at half width */
 @media (max-width:900px){.pf-rs-acting .pf-rcards{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:640px){.pf-rm>div{flex-basis:120px;padding:var(--sp3) 14px}.pf-role>header,.pf-role .pf-rn,.pf-rtop{padding-inline:14px}.pf-role dd{font-size:22px}}
+
+/* Decision intelligence (lib/decisionpage.mjs): untried pairings, film going-in notes, industry pattern blocks */
+#decisions h3{margin:var(--sp5) 0 var(--sp2)}
+.di-pairs{list-style:none;margin:var(--sp3) 0 var(--sp4);padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--sp3)}
+.di-pairs li{display:grid;gap:4px;padding:var(--sp3) var(--sp4);border:1px solid var(--line);border-left:2px solid var(--gold);border-radius:var(--r2);background:var(--bg2);min-width:0}
+.di-pairs span{font-size:14px}
+.di-notes{margin:var(--sp4) 0;padding-left:1.2em;display:grid;gap:var(--sp2);max-width:75ch}
+.di-q{margin-top:var(--sp5);padding:var(--pad)}
+.di-q h2{margin:0 0 var(--sp2)}
+.di-ans{max-width:70ch;margin:0 0 var(--sp4)}
+.di-q .tw+p{margin:var(--sp3) 0 0}

@@ -10,6 +10,8 @@
     ['accolades', 'Recognition', 'Accolades'], ['source', 'Source material', 'Synopsis and background'], ['lists', 'Research', 'In box-office lists']];
   // Shown only on films with editor-sourced facts, right after the section named here; the one section that is absent when empty.
   const FUN = ['funfacts', 'Behind the scenes', 'Fun facts'], FUN_AFTER = 'accolades';
+  // What the team brought in (lib/decisionpage.mjs): only on researched films with earlier verdicts to read, after the ranking.
+  const GOING = ['going-in', 'Decision intelligence', 'What the team brought in'], GOING_AFTER = 'ranking';
   // Fixed field rows: every film shows the same labels in the same order.
   const BOX = ['Worldwide gross', 'Budget', 'India gross', 'Overseas gross', 'Opening day (worldwide)'];
   const BOX_SUB = { 'India gross': ['Tamil Nadu gross'] }; // shown only with data, under the figure it is part of
@@ -117,8 +119,8 @@
     const head = `${m.backdrop ? `<div class="tm-bd" aria-hidden="true"><img src="${esc(m.backdrop)}" alt="" width="1280" height="720"${/\/w1280\//.test(m.backdrop) ? ` srcset="${esc(m.backdrop.replace('/w1280/', '/w780/'))} 780w, ${esc(m.backdrop)} 1280w" sizes="100vw"` : ''} decoding="async"></div>` : ''}${m.crumbsHtml ?? ''}
 <div class="head${tw ? ' mv-hw' : ''}">${m.poster ? `<img class="poster" src="${esc(m.poster)}" alt="Poster of ${esc(m.t)}" width="160" height="240" decoding="async" fetchpriority="high">` : `<span class="poster ph" aria-hidden="true">${esc(String(m.t).match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? '?')}</span>`}<div><h1>${esc(m.t)}${m.y ? ` <span class="muted">(${m.y})</span>` : ''}</h1>
 ${m.ot && m.ot !== m.t ? `<p class="orig"${m.otLang ? ` lang="${esc(m.otLang)}"` : ''}>${esc(m.ot)}</p>` : ''}${m.aka?.length ? `<p class="muted small">Also known as ${m.aka.map(esc).join(', ')}</p>` : ''}${m.facts?.length ? `<p class="muted">${esc(m.facts.join(' · '))}</p>` : ''}${(m.credits ?? []).some(([, l]) => l?.length) ? `<p class="mv-cr">${m.credits.filter(([, l]) => l?.length).map(([k, l]) => `${k} ${l.map(c => c.href ? `<a href="${esc(c.href)}">${esc(c.n)}</a>` : esc(c.n)).join(', ')}`).join(' · ')}</p>` : ''}${universe(m.uni)}${m.chipsHtml ?? ''}${m.refsHtml ?? ''}</div>${tw}</div>`;
-    return `<div class="mv">${head}${SECTIONS.map(([id, e, h]) => { const [b, sub] = Array.isArray(parts[id]) ? parts[id] : [parts[id]]; return sec(id, e, h, b, sub) + (id === FUN_AFTER ? funFacts(m.fun) : ''); }).join('')}
+    return `<div class="mv">${head}${SECTIONS.map(([id, e, h]) => { const [b, sub] = Array.isArray(parts[id]) ? parts[id] : [parts[id]]; return sec(id, e, h, b, sub) + (id === FUN_AFTER ? funFacts(m.fun) : id === GOING_AFTER && m.goingHtml ? sec(...GOING, m.goingHtml) : ''); }).join('')}
 <p class="small muted mv-src">Photos, posters, synopses and credits from ${TMDB}. They describe the film and never change verdicts, box office or scores.</p></div>`;
   };
-  g.SACIMovie = { SECTIONS, BOX, DETAILS, CREW, render, esc, lang, country };
+  g.SACIMovie = { SECTIONS, GOING, BOX, DETAILS, CREW, render, esc, lang, country };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
