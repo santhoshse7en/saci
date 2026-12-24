@@ -227,6 +227,11 @@ main>.pf-dnav{margin:var(--sp5) 0 0;padding:8px 0;border-bottom:0;background:col
 .pf-sa .pf-sub{margin-top:0}
 .pf-sa+.pf-an{margin-top:var(--sp5)}
 .pf-meta dd small{margin-left:6px;font:500 13px/1 var(--font);color:var(--muted)}
+.pf-meta dd .pf-src{display:block;margin:4px 0 0;line-height:1.3}
+.pf-soc{display:inline-flex;align-items:center;gap:6px}.pf-soc .xi{width:16px;height:16px;color:var(--fg)}
+/* A figure with a source label gets its own row on desktop and two columns on phones, so the label is not squeezed. */
+@media (min-width:641px){.pf-meta>div:has(.pf-src){flex:1 0 100%;padding-left:0;border-left:0}}
+@media (max-width:640px){.pf-meta>div:has(.pf-src){grid-column:span 2;justify-content:flex-start}}
 .pf-meta dd a{color:var(--fg)}.pf-meta dd a:hover{color:var(--gold)}
 
 /* Actor: portrait-led hero */
