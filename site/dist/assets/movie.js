@@ -86,14 +86,49 @@
   };
   const accolades = (w, awards = []) => w?.aw?.length ? `<div class="tw"><table class="t"><thead><tr><th scope="col">Year</th><th scope="col">Award</th><th scope="col">Category</th><th scope="col">Result</th></tr></thead><tbody>${w.aw.map(a => `<tr><td>${a.year ?? ''}</td><td>${esc(a.award ?? '')}</td><td>${esc(a.category ?? '')}</td><td>${a.result === 'won' ? 'Won' : 'Nominated'}</td></tr>`).join('')}</tbody></table></div>${wkSrc(w)}`
     : awards.length ? `<ul>${awards.map(a => `<li>${esc(a.award)}${a.year ? ` (${esc(a.year)})` : ''}${a.kind === 'nomination' ? ' <span class="muted">nomination</span>' : ''}</li>`).join('')}</ul>` : '';
+  // Watch providers: official logos (TMDB logo_path, .png; list /watch/providers/movie for India, 2026-12-24) by service key.
+  // A service without a logo here, or whose image does not load, shows its first letter.
+  const OTT_LOGO = {
+    aha: 'i8cMQ9Hw8oDcOO4rV6GYlO7VBDH', apinternationalsouthcinema: 'qe5IxHppN6JWNGf8xqSo2dgAbR4', appletv: 'qdEGArH3lKfFnAtYXMkSYk5wxuG',
+    artiflix: 'hO4tZhtSJ7VrVnJusimkY3MltSx', bloodstream: 'grSWrznc2QaymD5bM0MxMmcdrQl', bookmyshow: 'tZgGxpCzXbYZDFOSp4DxmLUOq0N', brew: 'mwGw3KrIZxnACdeojp2a5cO41hi',
+    chaupal: '1r7E9yOISXYPFN6ZkqtRUeJV1vs', cultpix: 'hBR1NB5z52BHMqowq0TgZqMcDBv', dekkoo: 'pqiY6w53xNELS5Y16pYQYvCxgE', docalliancefilms: 'dAna3PsNLAzPDJkEKWYzMlj94jF',
+    docsville: 'enoyK3NBsSCTpaJJJIR5x28mWHN', docubay: 'mfqGHipFOVMtsdaFPDPRcV0we46', epicon: 'a4kpMRbwRLxGg24XSuF8oUxywxr', erosnowselect: 'cPCFd2O8QYgEkYYZuhfkyFyv6Gn',
+    goldminesplay: '8uXd8H7oaWlLBszABEvF9jIQCYx', hoichoi: '8dgAD4EzQWMsyudVwWCFg19998L', hungamaplay: 'yUUqCizzC0JWznvH1eqUmzIhJBK',
+    iwonder: 'czaltXSv49Uqg1adRVCjj4qjXme', jallosh: 'pfddKnxDnoHCazPZlNYD7OO1nJo', jiohotstar: 'ledoS6EgdjTNq8F1e6wubUQer18', jojo: 'wXAOvAyCw6juEtXO3ntt2pQrPbV',
+    kableone: 'tXSfA8awn62PUBbGIGhejrTPwiG', lionsgateplay: 'vvUYyCXlJMfKEo24vw4cEMavzvu', magellantv: 'hyo2pwkoGKt5Erpz9TfgNQbN8uq',
+    manoramamax: 'cBaQWaCbICFJTF42ItSGRhCo1aO', movieme: 'pxmDUtLdaSCek4LUwme4h7wfsC9', moviesaints: 'kFk4puSITzflhhcH0dUJNId022S',
+    moviesphere: '7rGmSfN7s8OPid6t6wIqurRIAzk', mubi: 'k7iSlvgWzZuO4zU5PcBjhABMuia', nammaflix: 'f009caFC20eTzlU0iaTdWKpsr3G', netflix: 'rK1KljqmbvO9HQa1PBFLILWah72',
+    netflixkids: 'rjPaInWHH1nPgtRFF17BbHN2gu', nfdc: '5PIWDgSH7aGrt5aJELatvrl94Vw', primevideo: 'gMZdpavHmxFNnLpMHwVxfqeux2g', shemaroome: 'aDE6py7Y8wTxEgJkER81tVMoQc0',
+    shortstv: 'gNQdc6Hdh5mr9AJkuyQEFEmphWW', sonyliv: 'coM4QWbmIOa0xJ5cGR9BRmoV25B', sonypictures: 'eBWPJM5uHLjiuYmPQKz8LPLza7o', sunnxt: '1T9VcLknesOZZen9ZgLfcDdm5Ys',
+    tataplay: 'plYToJSPNPQPJi2hJrkyVA9RISS', tencentvideo: 'oxcvMEkpFb1x4I2xQuRH1yxuJoA', tigertv: 'ozZwKo7X0YII0nhXO7SPjwhbxG4',
+    truestory: '4lNWw9zxVHvoxbas6SAO8X6J03f', ultraplaybox: 'dxmkK4ObaJzcVD4xhML0FiXGxYN', vimoviestv: '9SVVjJ89csOM0xoeVVK8BryUf9a',
+    wowpresentsplus: '8pME6TzkiDzMnKZioeoqqvfaNya', youtube: '5Maob4o5w8oZnNeYpCDyVFD3M7X', zee5: 'uQvhdtB8skccsGHmvKi3y5bqBsX',
+  };
+  const OTT_NAME = { amazonprimevideo: 'Prime Video', amazonvideo: 'Prime Video', appletvstore: 'Apple TV', zee5: 'ZEE5', sonyliv: 'SonyLIV', vimoviesandtv: 'Vi Movies & TV', tigertv: 'Tiger TV', manoramamax: 'ManoramaMAX', bookmyshow: 'BookMyShow', hoichoi: 'hoichoi' };
+  const ottKey = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  // JustWatch names → one entry per service. "X Amazon Channel" is X sold as an add-on inside Prime Video, so it says so;
+  // a service offered both ways is one entry. Services you can open directly come first.
+  const otts = list => {
+    const by = new Map();
+    for (const raw of list ?? []) {
+      const n0 = String(raw).trim(), ch = n0.match(/^(.*?)\s+(Amazon|Apple TV) Channel$/i), ads = !ch && / with Ads$/i.test(n0);
+      const base = (ch ? ch[1] : n0).replace(/ with Ads$/i, ''), n = OTT_NAME[ottKey(base)] ?? base, k = ottKey(n);
+      const x = by.get(k) ?? by.set(k, { k, n, direct: false, plain: false, via: new Set() }).get(k);
+      if (ch) x.via.add(/^amazon$/i.test(ch[2]) ? 'Prime Video' : 'Apple TV'); else { x.direct = true; if (!ads) x.plain = true; }
+    }
+    return [...by.values()].map(x => ({ ...x, note: x.via.size ? `${x.direct ? 'or ' : ''}add-on in ${[...x.via].join(' or ')}` : x.plain ? '' : 'with ads' })).sort((a, b) => b.direct - a.direct);
+  };
+  const ottRow = (title, note, list) => `<div class="mv-wg"><p class="mv-wh">${title}${note ? ` <span>${note}</span>` : ''}</p><ul aria-label="${title}">${list.map(o => `<li><span class="mv-wl" aria-hidden="true">${esc((o.n.match(/[\p{L}\p{N}]/u)?.[0] ?? '?').toUpperCase())}${OTT_LOGO[o.k] ? `<img src="https://image.tmdb.org/t/p/w92/${OTT_LOGO[o.k]}.png" alt="" width="40" height="40" loading="lazy" decoding="async">` : ''}</span><span class="mv-wn">${esc(o.n)}${o.note ? `<small>${esc(o.note)}</small>` : ''}</span></li>`).join('')}</ul></div>`;
   // Trailer (YouTube via TMDB) and India watch options (JustWatch via TMDB; JustWatch must be credited where shown).
   // Shown in the film hero: a click-to-load player (thumbnail first, youtube-nocookie iframe only after a click; app.js),
-  // with the YouTube link kept as the fallback for restricted embeds, then a compact "Watch on" list.
+  // with the YouTube link kept as the fallback for restricted embeds, then where to watch: one logo and name per service.
   const watch = m => {
     if (!m || !(m.tr || m.wl || m.s?.length || m.r?.length || m.b?.length)) return '';
-    const k = m.tr && /^[\w-]{6,20}$/.test(m.tr) ? m.tr : null, rows = [['Streaming in India', m.s], ['Rent', m.r], ['Buy', m.b]].filter(([, l]) => l?.length);
+    const k = m.tr && /^[\w-]{6,20}$/.test(m.tr) ? m.tr : null;
+    const s = otts(m.s), r = otts(m.r), b = otts(m.b), same = r.length && r.length === b.length && r.every(x => b.some(y => y.k === x.k));
+    const rows = [['Stream', 'with a subscription', s], ...(same ? [['Rent or buy', 'pay per film', r]] : [['Rent', 'pay per film', r], ['Buy', 'pay once, keep', b]])].filter(([, , l]) => l.length);
     const player = k ? `<div class="yt" data-yt="${k}" data-yt-t="${esc(m.tn || 'Trailer')}"><button type="button" class="yt-btn" aria-label="Play trailer${m.tn ? `: ${esc(m.tn)}` : ''}"><img src="https://i.ytimg.com/vi/${k}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="yt-play" aria-hidden="true"></span></button></div><p class="yt-cap small muted">${m.tn ? `${esc(m.tn)} · ` : ''}<a href="https://www.youtube.com/watch?v=${k}" rel="nofollow noopener">Trailer on YouTube ↗</a></p>` : '';
-    const wo = `<div class="mv-wo"><p class="eyebrow">Watch on</p>${rows.length ? rows.map(([t, l]) => `<p class="mv-wr"><span>${t}</span> <b>${l.map(esc).join(', ')}</b></p>`).join('') : '<p class="mv-wr muted">Not listed for streaming, rent or purchase in India.</p>'}<p class="small muted">${m.wl ? `<a href="${esc(m.wl)}" rel="nofollow noopener">All watch options ↗</a> · ` : ''}Data from <a href="https://www.justwatch.com/in" rel="nofollow noopener">JustWatch</a></p></div>`;
+    const wo = `<div class="mv-wo"><p class="eyebrow">Where to watch in India</p>${rows.length ? rows.map(x => ottRow(...x)).join('') : '<p class="mv-wr muted">Not listed for streaming, rent or purchase in India.</p>'}${m.wl ? `<a class="btn btn-line mv-wb" href="${esc(m.wl)}" rel="nofollow noopener">Open watch links on TMDB ↗</a>` : ''}<p class="small muted">Availability can change. Data from <a href="https://www.justwatch.com/in" rel="nofollow noopener">JustWatch</a>.</p></div>`;
     return `<aside class="mv-tw" aria-label="Trailer and where to watch">${player}${wo}</aside>`;
   };
   // Film universe line under the key credits: the member films in order, the current one unlinked.
