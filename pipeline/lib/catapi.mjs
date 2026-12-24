@@ -14,6 +14,25 @@ const SEARCH = /\b(googlebot|bingbot|duckduckbot|applebot|yandexbot|baiduspider)
 
 const norm = s => String(s ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
+// Spelling variants of transliterated names differ mostly in doubled letters (Baahubali, Bahubali): fold them to one. Digits stay.
+// Same rule as the quick search (site/assets/app.js); tests/search.test.mjs holds the two together.
+const fold = s => s.replace(/([a-z])\1+/g, '$1');
+// 2 = every word as typed, 1 = every word once folded (a word folded below 3 letters must match as typed), 0 = no match.
+export const nameMatch = (name, q) => {
+  const text = norm(name), words = norm(q).split(' '); if (words.every(w => text.includes(w))) return 2;
+  const folded = fold(text); return words.every(w => { const v = fold(w); return v.length < 3 ? text.includes(w) : folded.includes(v); }) ? 1 : 0;
+};
+
+// How well a list answers a search, for picking which list to open: 3 = a name whose words start with the typed words,
+// 2 = the same on a close spelling, 1 = letters inside a word only, 0 = no match.
+const listFit = (rows, q) => {
+  if (!norm(q)) return 0;
+  const starts = (text, words) => words.every(w => ` ${text}`.includes(` ${w}`)), words = norm(q).split(' '), close = words.map(fold), usable = close.every(w => w.length > 2);
+  let fit = rows.length ? 1 : 0;
+  for (const r of rows) { const t = norm(r[1]); if (starts(t, words)) return 3; if (usable && starts(fold(t), close)) fit = 2; }
+  return fit;
+};
+
 // Who may read: a same-origin fetch from a SACI page (Sec-Fetch-Site, else Referer) by a browser-like client.
 // Returns null (allowed) or the reason for a 403. Headers can be forged; this screens out default scraping tools.
 export function screen(headers, host) {
@@ -40,14 +59,14 @@ export function limiter({ window, max } = LIMIT, now = () => Date.now()) {
 // One page of a browse list. rows: lists/<ind>-<kind>.json. Same filters and sorts the browse page offers.
 // Films: [id, title, poster, year, date, genres, saci, status]; people and studios: [id, name, pic, n, y0, y1, saci].
 export function listPage(rows, { kind, q = '', sort = '', y = 0, p = 1 }) {
-  const words = norm(q).split(' ').filter(Boolean), film = kind === 'films';
-  if (words.length) rows = rows.filter(r => { const n = norm(r[1]); return words.every(w => n.includes(w)); });
+  const film = kind === 'films';
+  if (norm(q)) rows = rows.filter(r => nameMatch(r[1], q));
   if (film && y) rows = rows.filter(r => r[3] === y && (!r[7] || r[7] === 'Released')); // a year is its releases (as /releases)
   if (film) { if (sort === 'old') rows = rows.slice().reverse(); else if (sort === 'az') rows = rows.slice().sort((a, b) => a[1].localeCompare(b[1])); }
   else if (sort === 'az') rows = rows.slice().sort((a, b) => a[1].localeCompare(b[1]));
   else if (sort === 'recent') rows = rows.slice().sort((a, b) => (b[5] ?? 0) - (a[5] ?? 0) || b[3] - a[3]);
   const pages = Math.max(1, Math.ceil(rows.length / PER)), page = Math.min(Math.max(1, p | 0), pages);
-  return { total: rows.length, page, pages, per: PER, rows: rows.slice((page - 1) * PER, page * PER) };
+  return { total: rows.length, fit: listFit(rows, q), page, pages, per: PER, rows: rows.slice((page - 1) * PER, page * PER) };
 }
 
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': status === 200 ? 'private, max-age=3600' : 'no-store', 'x-robots-tag': 'noindex', ...extra } });

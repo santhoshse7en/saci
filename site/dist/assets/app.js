@@ -108,7 +108,8 @@
       const b = document.createElement('button'); b.type = 'button'; b.append(...th.childNodes); th.append(b);
       b.addEventListener('click', async () => {
         if (rest) try { await full(); } catch { return; }
-        const asc = th.getAttribute('aria-sort') !== 'ascending';
+        // data-desc (table): a number column opens highest first, unless the column says data-asc.
+        const was = th.getAttribute('aria-sort'), asc = was ? was !== 'ascending' : !(table.hasAttribute('data-desc') && th.classList.contains('num') && !th.hasAttribute('data-asc'));
         ths.forEach(h => h.removeAttribute('aria-sort')); th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
         const sorted = [...body.rows].sort((a, c) => { const x = cellVal(a, col), y = cellVal(c, col), xn = typeof x === 'number', yn = typeof y === 'number';
           if (xn !== yn) return xn ? -1 : 1; return (x < y ? -1 : x > y ? 1 : 0) * (asc ? 1 : -1); });
@@ -284,7 +285,7 @@
       const head = (r, side) => {
         const img = r.i ? `<img src="${esc(r.i)}" alt="" width="96" height="120">` : `<span class="ci-i" aria-hidden="true">${esc(r.n.split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</span>`;
         const name = r.h ? `<a href="${esc(r.h)}">${esc(r.n)}</a>` : esc(r.n);
-        return `<div class="cw ${side}">${img}<div><b class="cn">${name}</b><span class="cx">SACI RANK #${r.r}${r.ind ? ` · ${esc(r.ind)}` : ''}${r.d ? ` · since ${r.d}` : ''}</span></div></div>`;
+        return `<div class="cw ${side}">${img}<div><b class="cn">${name}</b><span class="cx">SACI RANK #${r.r}${r.ind ? ` · ${esc(r.ind)}` : ''}${r.d ? ` · ${one === 'star' ? 'first credit' : 'since'} ${r.d}` : ''}</span></div></div>`;
       };
       // One metric row. better: 'high' marks the larger value as the leader; null shows the values as context only.
       const row = (label, hint, av, bv, { show = v => v, bar = null, better = 'high', sub = ['', ''] } = {}) => {
@@ -311,7 +312,7 @@
           row('Hit films', 'Hit, Super Hit or Blockbuster', a.rt ? a.hi : null, b.rt ? b.hi : null),
         ];
         const box = [
-          row('₹100 Cr films', 'Worldwide gross of ₹100 Cr or more', a.gr ? a.c1 : null, b.gr ? b.c1 : null),
+          row('₹100 Cr films', one === 'star' ? 'Confirmed worldwide gross of ₹100 Cr or more' : 'Worldwide gross of ₹100 Cr or more', a.gr ? a.c1 : null, b.gr ? b.c1 : null),
           row('Typical box office', 'Median worldwide gross per film', a.md, b.md, { show: cr }),
           row('Biggest grosser', 'Highest sourced worldwide gross', a.bg, b.bg, { show: cr, sub: [a.bgt, b.bgt] }),
         ];
