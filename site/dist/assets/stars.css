@@ -1,5 +1,6 @@
 /* Stars Intelligence (/saci-rank): extends style.css tokens and components; no new colours. */
 .si-sec{margin-top:var(--sp6,40px)}
+.si-ind[aria-busy]{min-height:100vh} /* hold the page height while an industry loads */
 .si-h{font:600 var(--fs-xl)/1.15 var(--serif);letter-spacing:-.01em;margin:6px 0 0}
 .si-sec>.eyebrow+.si-h+.sub{margin-top:var(--sp2)}
 /* 01 · top three */

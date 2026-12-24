@@ -202,7 +202,7 @@ background:radial-gradient(90% 120% at 100% 0%,#6e1d16 0%,transparent 60%),radia
 .hero2::after{content:"";position:absolute;inset:auto 0 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(240,196,107,.5),transparent)}
 .hcopy{min-width:0}
 .hero2 .eyebrow{color:var(--gold)}
-.hero2 h1,.hero2 h2.hx{font:600 var(--fs-display)/1.02 var(--serif);letter-spacing:-.025em;margin:20px 0 24px;color:#fff;text-wrap:balance}
+.hero2 h1,.hero2 h2.hx{display:block;font:600 var(--fs-display)/1.02 var(--serif);letter-spacing:-.025em;margin:20px 0 24px;color:#fff;text-wrap:balance}
 .hero2 h1 em,.hero2 h2.hx em{color:var(--gold)}
 .lede{font-size:clamp(16px,1.5vw,18.5px);line-height:1.65;color:#e3d3c6;max-width:520px;margin:0}
 .hh .ctas{margin:32px 0 0;align-items:center;gap:14px}
@@ -663,7 +663,7 @@ ul.notes{padding-left:18px;color:var(--fg2);font-size:14px}ul.notes li{margin:6p
 /* Shared industry filter: reuses the .seg segmented control. */
 .indf{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp2) var(--sp3);margin:0 0 var(--sp5)}
 main.wrap:has(>.indf:first-child){padding-top:var(--sp5)} /* context bar -> selector -> content: one 24px rhythm */
-.ind-scope>.rel:first-child{margin-top:0}
+.ind-scope>.rel{margin-top:0}
 .indf>.eyebrow{flex:none;margin:0}
 .indf .seg{flex:1 1 0;min-width:0;max-width:max-content;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .indf .seg::-webkit-scrollbar{display:none}
@@ -671,7 +671,7 @@ main.wrap:has(>.indf:first-child){padding-top:var(--sp5)} /* context bar -> sele
 .indf .seg a:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .indf .seg a{flex:none;font:500 13.5px/1 var(--font);min-height:34px;padding:10px 13px;border-radius:999px;color:var(--fg2);text-decoration:none;white-space:nowrap}
 .indf .seg a:hover{color:var(--fg)}.indf .seg a[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
-.indf-note{flex-basis:100%;margin:0}.indf-note:empty{display:none}
+.indf-note{flex-basis:100%;margin:0}.indf-note:empty{display:none}.indf:has(>.indf-note:empty),.indf:has(>.indf-note.sr){margin:0}
 .ind-empty{margin:var(--sp4) 0}.indf-years{display:flex;flex-wrap:wrap;gap:6px;margin:var(--sp3) 0 0}
 .indf-years a{padding:5px 10px;border:1px solid var(--line2);border-radius:99px;font-size:var(--fs-sm);text-decoration:none;color:var(--fg2)}.indf-years a:hover{border-color:var(--accent);color:var(--fg)}
 @media (min-width:701px){.indf .seg{flex-wrap:wrap;overflow:visible;max-width:100%;border-radius:22px}} /* show every industry; no hidden scroll on desktop */

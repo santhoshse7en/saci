@@ -96,10 +96,14 @@
   const cellVal = (tr, col) => { const s = tr.children[col]?.textContent.trim() ?? ''; const n = parseFloat(s.replace(/[₹,#]/g, '')); return Number.isNaN(n) ? s.toLowerCase() : n; };
   let tN = 0; // table counter across the page and any industry block loaded later (unique filter ids)
   const initTables = root => $$('table.sortable', root).forEach(table => { const ti = tN++;
-    const ths = $$('thead th', table), body = table.tBodies[0], rows = [...body.rows];
+    const ths = $$('thead th', table), body = table.tBodies[0]; let rows = [...body.rows];
+    // data-rest: rows past the first screenful, fetched once when a sort, a filter or "Show all" needs them (data-n: the full count).
+    let rest = table.dataset.rest || null, onRows = () => {}, onFail = () => {}, wait = null; const total = Number(table.dataset.n) || rows.length;
+    const full = () => !rest ? Promise.resolve() : wait ??= fetch(rest).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => { body.insertAdjacentHTML('beforeend', d.html); rest = null; rows = [...body.rows]; onRows(); }).catch(e => { wait = null; onFail(); throw e; });
     ths.forEach((th, col) => {
       const b = document.createElement('button'); b.type = 'button'; b.append(...th.childNodes); th.append(b);
-      b.addEventListener('click', () => {
+      b.addEventListener('click', async () => {
+        if (rest) try { await full(); } catch { return; }
         const asc = th.getAttribute('aria-sort') !== 'ascending';
         ths.forEach(h => h.removeAttribute('aria-sort')); th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
         const sorted = [...body.rows].sort((a, c) => { const x = cellVal(a, col), y = cellVal(c, col), xn = typeof x === 'number', yn = typeof y === 'number';
@@ -110,7 +114,7 @@
     if (rows.length < 12) return;
     const bar = document.createElement('div'); bar.className = 'tbar';
     const id = `tf${ti}`;
-    bar.innerHTML = `<label class="sr" for="${id}">Filter rows</label><input id="${id}" type="search" placeholder="Filter ${rows.length.toLocaleString('en-IN')} rows…" autocomplete="off">`;
+    bar.innerHTML = `<label class="sr" for="${id}">Filter rows</label><input id="${id}" type="search" placeholder="Filter ${total.toLocaleString('en-IN')} rows…" autocomplete="off">`;
     const fv = (r, col) => { const c = r.children[col]; return (c?.dataset.f ?? c?.textContent ?? '').trim(); };
     const facets = ths.map((th, col) => [th, col]).filter(([th]) => th.hasAttribute('data-facet')).map(([th, col]) => {
       const vals = [...new Set(rows.map(r => fv(r, col)).filter(Boolean))];
@@ -127,16 +131,17 @@
       s.innerHTML = `<option value="">Any ${esc(lab)}</option>${steps.map(v => `<option value="${v}">${v}+ ${esc(lab)}</option>`).join('')}`;
       s.dataset.min = '1'; bar.append(s); facets.push([s, col]); });
     const cnt = document.createElement('span'); cnt.className = 'cnt muted'; cnt.setAttribute('role', 'status'); bar.append(cnt);
-    const text = new Map(rows.map(r => [r, r.textContent.toLowerCase()]));
+    let text = null; const textOf = r => { text ??= new Map(rows.map(x => [x, x.textContent.toLowerCase()])); return text.get(r); };
+    onRows = () => { text = null; }; onFail = () => { cnt.textContent = 'The full list could not be loaded. Please try again.'; };
     // data-top="N": a long ranking opens on its first N rows (in the current sort order); a filter, a facet or "Show all" lists every match.
-    const top = Number(table.dataset.top) || 0, more = top && rows.length > top ? document.createElement('button') : null; let all = false;
-    if (more) { more.type = 'button'; more.className = 'btn btn-soft tmore'; more.textContent = `Show all ${rows.length.toLocaleString('en-IN')}`; if (!table.id) table.id = `tbl${ti}`; more.setAttribute('aria-controls', table.id); more.setAttribute('aria-expanded', 'false');
-      more.addEventListener('click', () => { all = true; more.setAttribute('aria-expanded', 'true'); apply(); }); table.closest('.tw')?.after(more); table.addEventListener('sorted', () => apply()); }
+    const top = Number(table.dataset.top) || 0, more = top && total > top ? document.createElement('button') : null; let all = false;
+    if (more) { more.type = 'button'; more.className = 'btn btn-soft tmore'; more.textContent = `Show all ${total.toLocaleString('en-IN')}`; if (!table.id) table.id = `tbl${ti}`; more.setAttribute('aria-controls', table.id); more.setAttribute('aria-expanded', 'false');
+      more.addEventListener('click', async () => { if (rest) try { await full(); } catch { return; } all = true; more.setAttribute('aria-expanded', 'true'); apply(); }); table.closest('.tw')?.after(more); table.addEventListener('sorted', () => apply()); }
     const apply = () => {
-      const t = $('input', bar).value.trim().toLowerCase(), cut = more && !all && !t && facets.every(([s]) => !s.value); let shown = 0, vis = 0;
-      for (const r of [...body.rows]) { const ok = (!t || text.get(r).includes(t)) && facets.every(([s, col]) => !s.value || (s.dataset.min ? (parseFloat(fv(r, col)) || 0) >= Number(s.value) : fv(r, col) === s.value)); if (ok) shown++; r.hidden = !ok || (cut && shown > top); if (!r.hidden) vis++; }
+      const t = $('input', bar).value.trim().toLowerCase(), cut = more && !all && !t && facets.every(([s]) => !s.value); if (rest && !cut) { full().then(apply, () => {}); return; } let shown = 0, vis = 0;
+      for (const r of [...body.rows]) { const ok = (!t || textOf(r).includes(t)) && facets.every(([s, col]) => !s.value || (s.dataset.min ? (parseFloat(fv(r, col)) || 0) >= Number(s.value) : fv(r, col) === s.value)); if (ok) shown++; r.hidden = !ok || (cut && shown > top); if (!r.hidden) vis++; }
       if (more) more.hidden = !cut;
-      cnt.textContent = vis === rows.length ? `${rows.length.toLocaleString('en-IN')} rows` : `Showing ${vis.toLocaleString('en-IN')} of ${rows.length.toLocaleString('en-IN')}`;
+      cnt.textContent = vis === total ? `${total.toLocaleString('en-IN')} rows` : `Showing ${vis.toLocaleString('en-IN')} of ${total.toLocaleString('en-IN')}`;
     };
     bar.addEventListener('input', apply); bar.addEventListener('change', apply);
     table.closest('.tw')?.before(bar); apply();
@@ -405,7 +410,8 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
 })();
 
 // Global industry selector (#gind toggle-button row in the sticky filter bar under the header; hidden on Home) driving the shared filter (rendered by page() as .indf). One behaviour for
-// every section: the choice lives in ?ind= (shareable) and localStorage (carried across pages); Tamil is the default.
+// every section: the choice lives in ?ind= (shareable) and localStorage (carried across pages); All India is the default. The page head
+// (indHead in 12_site.mjs) applies the pick before the first paint through one style rule; apply() here updates that rule.
 // Pages without data for an industry show an empty state; rows and groups tagged data-ind are narrowed. All India never
 // invents a national ranking. On pages with no filter, a new pick opens that industry's page.
 (() => {
@@ -419,7 +425,7 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
   const btns = [...gw.querySelectorAll('button[data-v]')];
   let ready = false; // first paint jumps straight to the pick; later picks glide
   const gind = {
-    get value() { return btns.find(b => b.getAttribute('aria-pressed') === 'true')?.dataset.v ?? 'tamil'; },
+    get value() { return btns.find(b => b.getAttribute('aria-pressed') === 'true')?.dataset.v ?? 'all'; },
     set value(v) {
       btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
       const b = btns.find(x => x.dataset.v === v); // keep the pick visible when the row scrolls sideways (narrow screens)
@@ -443,12 +449,13 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
     gind.addEventListener('change', () => { store.set(gind.value); location.href = hub(gind.value); });
     return;
   }
-  const has = bar.dataset.has.split(' '), label = bar.dataset.label, scope = document.querySelector('.ind-scope'), empty = document.querySelector('.ind-empty');
+  const IND = window.SACIind, has = bar.dataset.has.split(' '), label = bar.dataset.label, scope = document.querySelector('.ind-scope'), empty = document.querySelector('.ind-empty');
   const apply = (sel, push) => {
-    if (!names[sel]) sel = 'tamil';
-    gind.value = sel; syncLinks(sel);
+    if (!names[sel]) sel = bar.dataset.def;
+    gind.value = sel; IND.css(sel); syncLinks(sel);
     const ok = sel === 'all' || has.includes(sel), note = bar.querySelector('.indf-note');
     scope.hidden = !ok; empty.hidden = ok;
+    note.classList.toggle('sr', sel !== 'all'); // the selector already shows the pick; the line is for screen readers
     note.textContent = sel === 'all' && has.length === 1 ? `All India: only ${names[has[0]]} cinema has researched ${label} so far, so this shows ${names[has[0]]} cinema. Other industries will join as their verdicts and box office are researched.` : sel !== 'all' && ok ? `Showing ${names[sel]} cinema.` : '';
     if (!ok) {
       empty.querySelector('.ind-empty-h').textContent = `No ${label} for ${names[sel]} cinema yet`;
@@ -462,20 +469,24 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
       const lazy = scope.querySelector(`.si-ind[data-ind="${sel}"][data-src]`);
       if (lazy && !lazy.dataset.loading) {
         lazy.dataset.loading = '1'; lazy.setAttribute('aria-busy', 'true'); lazy.innerHTML = '<p class="muted si-load" role="status">Loading this industry…</p>';
-        fetch(lazy.dataset.src).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
-          lazy.innerHTML = d.html; lazy.removeAttribute('data-src'); lazy.removeAttribute('aria-busy'); window.SACIinit?.(lazy); if (gind.value === sel) apply(sel, false);
+        IND.load(sel).then(d => {
+          lazy.innerHTML = d.html; lazy.removeAttribute('data-src'); lazy.removeAttribute('aria-busy'); window.SACIinit?.(lazy);
         }).catch(() => { delete lazy.dataset.loading; lazy.removeAttribute('aria-busy'); lazy.innerHTML = `<p class="muted si-load" role="status">This industry could not be loaded. <a href="${location.pathname}?ind=${sel}">Reload the page</a> to try again.</p>`; });
       }
-      scope.querySelectorAll('[data-ind]').forEach(el => { const on = el.dataset.ind.split(' ').includes(sel); el.hidden = el.hasAttribute('data-ind-only') ? !on : sel !== 'all' && !on; }); // data-ind-only: shown for its own pick, All India included, not merged into All India
-      scope.querySelectorAll('[data-ind-group]').forEach(g => { g.hidden = ![...g.querySelectorAll('[data-ind]')].some(el => !el.hidden); });
+      scope.querySelectorAll('[data-ind-group]').forEach(g => { g.hidden = ![...g.querySelectorAll('[data-ind]')].some(el => sel === 'all' || el.dataset.ind.split(' ').includes(sel)); });
     }
     if (push) store.set(sel); // only an explicit pick is remembered, so a page's own default never overwrites it
     if (push) { const u = new URL(location.href); if (sel === 'all') u.searchParams.delete('ind'); else u.searchParams.set('ind', sel); history.replaceState(null, '', u); }
   };
   document.addEventListener('click', e => { const a = e.target.closest('[data-ind-pick]'); if (!a) return; e.preventDefault(); apply(a.dataset.indPick, true); });
   gind.addEventListener('change', () => apply(gind.value, true));
+  // Pointing at an industry fetches its block, so the click finds it ready.
+  const warm = e => { const v = e.target.closest?.('button[data-v]')?.dataset.v; if (v && scope.querySelector(`.si-ind[data-ind="${v}"][data-src]`)) IND.load(v).catch(() => {}); };
+  gw.addEventListener('pointerover', warm); gw.addEventListener('focusin', warm);
+  // A page the browser prepared ahead of the click may predate the latest pick.
+  if (document.prerendering) document.addEventListener('prerenderingchange', () => { const v = IND.get(); if (v !== gind.value) apply(v, false); }, { once: true });
   const fromUrl = new URLSearchParams(location.search).get('ind'); if (fromUrl && names[fromUrl]) store.set(fromUrl);
-  apply(fromUrl ?? store.get() ?? bar.dataset.def ?? 'tamil', false); ready = true; // the visitor's pick wins on reload; data-def (Stars: All India) only for a first visit
+  apply(IND.get(), false); ready = true; // ?ind=, then the visitor's last pick, then the page default
 })();
 // Film-hero trailer (site/assets/movie.js): nothing from YouTube but the thumbnail loads until the visitor clicks play;
 // the click swaps in the youtube-nocookie player. A missing video (no thumbnail, or YouTube's 120px stand-in) hides the

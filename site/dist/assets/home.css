@@ -7,6 +7,7 @@
 .hp-sc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;height:100%;padding:var(--sp4) var(--sp2);border:1px solid var(--line);border-radius:var(--r3);background:var(--raise);color:var(--fg2);text-decoration:none}
 a.hp-sc:hover,a.hp-sc:focus-visible{border-color:var(--gold);text-decoration:none}
 .hp-sav{width:72px;height:72px;margin-bottom:6px}
+.hp-avs{display:flex;justify-content:center}.hp-avs .hp-sav{width:44px;height:44px;flex:none;border:2px solid var(--raise)}.hp-avs .hp-sav+.hp-sav{margin-left:-18px}
 .hp-sn{font:600 var(--fs-md)/1.25 var(--serif);color:var(--fg)}
 .hp-sl{font-size:var(--fs-xs);color:var(--muted);font-variant-numeric:tabular-nums}.hp-sl b{color:var(--gold);font-size:var(--fs-sm)}
 .hp-h3{margin:var(--sp5) 0 var(--sp3);font:600 var(--fs-lg)/1.2 var(--serif)}

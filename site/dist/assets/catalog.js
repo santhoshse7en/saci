@@ -121,6 +121,10 @@ ${actions.length ? `<p class="pf-act">${actions.map(([l, h], i) => `<a class="bt
         'Production countries': f.pc.map(MV.country).join(', '), Status: f.st ?? '', Industry: f.inds.map(indName).join(', ') } });
   }
 
+  // Editor-sourced facts (person_facts.csv), as on the pre-rendered profiles (12_site beyondSecs).
+  const BEYOND = [['did_you_know', 'Did you know?'], ['craft', 'The craft'], ['impact', 'Impact beyond cinema'], ['legacy', 'Legacy']];
+  const beyond = l => l?.length ? `<ul class="pf-tl pf-by">${BEYOND.map(([k, h]) => [h, l.filter(x => x.s === k)]).filter(g => g[1].length).map(([h, xs]) => `<li><h3>${h}</h3>${xs.map(x => `<p>${esc(x.t)} <span class="muted small">Source: ${esc(x.by)}</span></p>`).join('')}</li>`).join('')}</ul>` : '';
+
   // ---------- person
   async function person(id) {
     const p = await record('people', id); if (!p) return fail('No one with this TMDB id is credited on an Indian film in the catalogue.');
@@ -151,6 +155,7 @@ ${hero({ cls: dept === 'Acting' ? ' pf-k-actor' : dept === 'Directing' ? ' pf-di
   refs: [['Wikidata', x.wikidata && `https://www.wikidata.org/wiki/${x.wikidata}`], ['IMDb', x.imdb && `https://www.imdb.com/name/${x.imdb}/`], ['TMDB', `https://www.themoviedb.org/person/${p.id}`], ['Instagram', x.instagram && `https://www.instagram.com/${x.instagram}/`], ['X', x.twitter && `https://x.com/${x.twitter}`], ['Facebook', x.facebook && `https://www.facebook.com/${x.facebook}`], ['YouTube', x.youtube && `https://www.youtube.com/${x.youtube}`], ['Website', /^https?:\/\//.test(p.hp ?? '') && p.hp]] })}
 ${stats([[num(p.credits.length), 'Indian film credits'], acting.length && [num(acting.length), 'Acting'], directing.length && [num(directing.length), 'Directing'], crewOnly.length && [num(crewOnly.length), 'Other crew'], [inds.length, inds.length === 1 ? 'Industry' : 'Industries', indLinks(inds)], span && [span[1] - span[0] + 1, 'Years active', `${span[0]}–${span[1]}`]])}
 ${sec('about', 'Profile', 'About', about(p.bio, facts), 'Biography and personal details from TMDB.')}
+${sec('beyond', 'Beyond the screen', 'Life and work beyond the box office', beyond(p.by), 'Sourced facts, separate from SACI RANK.')}
 ${sec('known', 'Highlights', 'Known for', known.length ? reel(known) : '', 'Their most-viewed Indian films on TMDB.')}
 ${sec('credits', 'Credits', 'Filmography', filmo(rows, tabs), 'Indian films crediting them on TMDB, newest first.')}`;
     wireFilmo();
