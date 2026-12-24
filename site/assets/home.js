@@ -1,26 +1,22 @@
-// Home: India Top 3 highlights card. Native scroll-snap does the sliding (and swipe on touch). Autoplay is the active
-// category pill's 5 s fill animation (home.css): when it ends the card slides on, so hover or focus simply pauses the
-// animation. A click, swipe or sideways scroll stops it and it resumes after a quiet spell. No autoplay with reduced motion.
+// Home: the year chart's readout and the industry explorer. Every bar is a link and every industry has its own page, so
+// nothing here is the only way to reach a figure; without JavaScript all industry panels are shown.
 (() => {
-  const root = document.querySelector('.hcar'); if (!root || root.dataset.on) return; root.dataset.on = '1';
-  const vp = root.querySelector('.hcar-vp'), slides = [...root.querySelectorAll('.hcar-s')], dots = [...root.querySelectorAll('.hcar-dot')];
-  if (!vp || slides.length < 2) return;
-  root.querySelectorAll('.hcar-btn[hidden], .hcar-dot[hidden]').forEach(b => { b.hidden = false; });
-  const still = matchMedia('(prefers-reduced-motion: reduce)'), IDLE = 10000;
-  let cur = 0, auto = !still.matches, wake = 0;
-  const mark = i => dots.forEach((d, j) => { d.classList.remove('run');
-    if (i === j) { d.setAttribute('aria-current', 'true'); if (auto) { void d.offsetWidth; d.classList.add('run'); } } else d.removeAttribute('aria-current'); });
-  const go = i => { cur = (i + slides.length) % slides.length; vp.scrollTo({ left: slides[cur].offsetLeft - slides[0].offsetLeft, behavior: still.matches ? 'auto' : 'smooth' }); mark(cur); };
-  const pause = () => { auto = false; clearTimeout(wake); dots.forEach(d => d.classList.remove('run')); if (!still.matches) wake = setTimeout(() => { auto = true; mark(cur); }, IDLE); };
-  dots.forEach((d, i) => { d.addEventListener('click', () => { pause(); go(i); }); d.addEventListener('animationend', () => { if (auto && i === cur) go(cur + 1); }); });
-  root.querySelector('[data-car=prev]').addEventListener('click', () => { pause(); go(cur - 1); });
-  root.querySelector('[data-car=next]').addEventListener('click', () => { pause(); go(cur + 1); });
-  const hold = on => root.classList.toggle('is-held', on);
-  root.addEventListener('mouseenter', () => hold(true)); root.addEventListener('mouseleave', () => hold(root.contains(document.activeElement)));
-  root.addEventListener('focusin', () => hold(true)); root.addEventListener('focusout', e => { if (!root.contains(e.relatedTarget)) hold(root.matches(':hover')); });
-  vp.addEventListener('pointerdown', pause, { passive: true });
-  vp.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) pause(); }, { passive: true });
-  let raf = 0; vp.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { const i = Math.round(vp.scrollLeft / vp.clientWidth); if (i !== cur && slides[i]) { cur = i; mark(i); } }); }, { passive: true });
-  still.addEventListener?.('change', () => { auto = !still.matches; mark(cur); });
-  mark(0);
+  const chart = document.querySelector('.hm-yc');
+  if (chart) {
+    const read = chart.querySelector('.hm-read'), box = chart.querySelector('.hm-scroll');
+    const show = a => { read.firstElementChild.textContent = a.dataset.y; read.lastElementChild.textContent = a.dataset.t;
+      chart.querySelector('li.on')?.classList.remove('on'); a.parentElement.classList.add('on'); };
+    for (const ev of ['pointerover', 'focusin']) chart.addEventListener(ev, e => { const a = e.target.closest('a[data-y]'); if (a) show(a); });
+    // On touch the first tap on a bar reads it, a second tap on the same bar opens the film.
+    let touch = false, held = null;
+    chart.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; held = touch ? chart.querySelector('li.on a') : null; }, true);
+    chart.addEventListener('click', e => { const a = e.target.closest('a[data-y]'); if (a && touch && a !== held) { e.preventDefault(); show(a); } });
+    box.scrollLeft = box.scrollWidth; // narrow screens start at the latest years
+  }
+  const tabs = [...document.querySelectorAll('.hm-tabs [role=tab]')]; if (!tabs.length) return;
+  const pick = (t, focus) => { for (const x of tabs) { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on', on); }
+    const row = t.parentElement; if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (focus) t.focus({ preventScroll: true }); };
+  tabs.forEach((t, i) => { t.addEventListener('click', () => pick(t));
+    t.addEventListener('keydown', e => { const n = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key]; if (n === undefined) return; e.preventDefault(); pick(tabs[(n + tabs.length) % tabs.length], true); }); });
 })();
