@@ -15,11 +15,14 @@ const names = fs.readdirSync(dir).map(n => n.replace(/\.html$/, '')).filter(n =>
 const re = new RegExp(`(["'\`(=])/(${names.join('|')})(?=[/"'\`?#)\\s]|$)`, 'g');
 const home = /\b(href|action)="\/"/g;
 
+// The Films page adds the base to the film paths in its list itself (site/assets/filmspage.js), so that file stays as built.
+const skip = new Set([path.join(dir, 'data/cat/lists/archive.json')]);
+
 let files = 0, hits = 0;
 const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) {
   const p = path.join(d, e.name);
   if (e.isDirectory()) { walk(p); continue; }
-  if (!/\.(html|css|js|json|xml|webmanifest|txt)$/.test(e.name)) continue;
+  if (!/\.(html|css|js|json|xml|webmanifest|txt)$/.test(e.name) || skip.has(p)) continue;
   const src = fs.readFileSync(p, 'utf8');
   let n = 0;
   const out = src.replace(re, (_, q, name) => { n++; return `${q}${base}/${name}`; }).replace(home, (_, a) => { n++; return `${a}="${base}/"`; });
@@ -41,4 +44,7 @@ const insert = (file, before, attr) => {
 };
 insert('404.html', '<title>', ' data-404');
 for (const k of ['film', 'person', 'company', 'browse']) insert(`cinema/${k}.html`, `<script src="${base}/assets/catalog.js`, ' defer');
-console.log('pages-base: catalogue fallback added to 404.html and 4 templates');
+// The Films page reads its list through the same gate. A site build from before its redesign has no filmspage.js.
+const films = `<script src="${base}/assets/filmspage.js`, hasFilms = fs.readFileSync(path.join(dir, 'films.html'), 'utf8').includes(films);
+if (hasFilms) insert('films.html', films, ' defer');
+console.log(`pages-base: catalogue fallback added to 404.html, 4 templates${hasFilms ? ' and films.html' : ' (films.html has no film list script, left alone)'}`);
