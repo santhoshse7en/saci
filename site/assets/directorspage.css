@@ -1,0 +1,52 @@
+/* Directors page (/directors): extends style.css tokens, stars.css and actors.css components; no new colours.
+   Two pieces of its own: the film shelf in an opened row, and the career lines. The hero frames are in actors.css. */
+
+/* ranking: the career column, and the film shelf inside an opened row */
+.dr-car{white-space:nowrap;font-variant-numeric:tabular-nums}.dr-car span{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
+@media (min-width:901px){.ar-t.dr-t .ar-row2 td{max-width:0}} /* the shelf scrolls inside the row, never widening the table */
+.dr-shelf{display:flex;gap:var(--sp5);margin-top:var(--sp5);padding:2px 2px var(--sp3);overflow-x:auto;scrollbar-width:thin}
+.dr-dg{flex:none}.dr-dg p{position:sticky;left:0;width:max-content;margin:0 0 var(--sp2);font:600 14px/1.3 var(--serif);color:var(--gold)}.dr-dg p span{font:400 12.5px/1.3 var(--font);color:var(--muted)}
+.dr-dg ol{list-style:none;display:flex;gap:4px;margin:0;padding:0}
+.dr-sp{position:relative;display:block;width:44px;height:198px;overflow:hidden;border-radius:4px;background:#2a201c;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);transition:width .28s cubic-bezier(.2,.8,.2,1)}
+.dr-sp:hover{text-decoration:none}
+.dr-sp img{position:absolute;left:50%;top:0;width:132px;max-width:none;height:198px;object-fit:cover;transform:translateX(-50%)}
+.dr-sp::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(12,9,8,.7),rgba(12,9,8,.5) 50%,rgba(12,9,8,.7));transition:opacity .2s}
+.dr-st{position:absolute;z-index:2;inset:8px 0;display:block;overflow:hidden;writing-mode:vertical-rl;white-space:nowrap;text-overflow:ellipsis;font:600 14px/44px var(--serif);letter-spacing:.01em;text-shadow:0 0 6px #000,0 0 2px #000}
+.dr-si{position:absolute;z-index:2;inset:auto 0 0;display:block;width:132px;padding:28px 9px 8px;opacity:0;background:linear-gradient(0deg,rgba(12,9,8,.95) 55%,transparent);font-size:12.5px;line-height:1.35;color:#dcd1c7}.dr-si b{display:block;color:#fff}.dr-si span{display:block}
+.dr-sp:hover,.dr-sp:focus-visible{width:132px}.dr-sp:hover::before,.dr-sp:focus-visible::before,.dr-sp:hover .dr-st,.dr-sp:focus-visible .dr-st{opacity:0}.dr-sp:hover .dr-si,.dr-sp:focus-visible .dr-si{opacity:1}
+/* touch: nothing to hover, so every film shows its poster and caption */
+@media (hover:none),(max-width:900px){.dr-sp{width:132px}.dr-sp::before,.dr-st{display:none}.dr-si{opacity:1}.dr-dg ol{gap:8px}}
+
+/* careers: one line per director, first film to latest, on a shared scale */
+.dr-career .hd{align-items:flex-end}.dr-career .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.dr-career .seg::-webkit-scrollbar{display:none}
+.dr-career .ar-qn{margin-bottom:0}.dr-rule{margin:2px 0 var(--sp4)}
+.dr-ax,.dr-lanes li{display:grid;grid-template-columns:minmax(170px,230px) minmax(0,1fr) minmax(150px,220px);gap:var(--sp5);align-items:center}
+.dr-ax div{position:relative;height:20px}.dr-ax i{position:absolute;font:500 12.5px/20px var(--font);font-variant-numeric:tabular-nums;color:var(--muted)}
+.dr-lanes{list-style:none;margin:0;padding:0}.dr-lanes li{min-height:64px;border-top:1px solid var(--line)}
+.dr-lanes .ar-p{font-weight:600}.dr-lanes .ar-p a{color:var(--fg)}.dr-lanes .ar-p a:hover{color:var(--gold)}.dr-lanes .av{width:44px;height:44px}
+.dr-lane{position:relative;align-self:stretch;min-height:48px}
+.dr-lane s{position:absolute;inset:0 auto;width:1px;background:var(--line)}
+.dr-lane b{position:absolute;top:50%;height:2px;margin-top:-1px;background:color-mix(in srgb,var(--gold) 45%,var(--line2))}
+.dr-lane i{position:absolute;top:50%;width:4px;height:22px;margin:-11px 0 0 -2px;border-radius:2px;background:var(--gold);box-shadow:0 0 0 1px var(--card)}
+.dr-lane u{position:absolute;top:50%;height:4px;margin-top:-2px;background:repeating-linear-gradient(90deg,var(--accent) 0 5px,var(--card) 5px 9px)}
+.dr-lane u.on{height:8px;margin-top:-4px}.dr-lane i.on{width:6px;height:34px;margin:-17px 0 0 -3px;background:var(--accent)}
+.dr-fig{margin:0;font-size:13.5px;line-height:1.4;color:var(--muted)}.dr-fig b{display:block;font-size:17px;font-variant-numeric:tabular-nums;color:var(--fg)}
+.dr-key{display:flex;flex-wrap:wrap;gap:var(--sp2) var(--sp5);margin:var(--sp3) 0 var(--sp2)}.dr-key span{display:inline-flex;align-items:center;gap:8px}
+.dr-key i{width:4px;height:16px;border-radius:2px;background:var(--gold)}.dr-key u{width:28px;height:4px;background:repeating-linear-gradient(90deg,var(--accent) 0 5px,transparent 5px 9px)}
+
+/* form: two or three short lists, then partnerships across the full width */
+.dr-form.dr-n3{grid-template-columns:repeat(3,minmax(0,1fr))}.dr-form.dr-n1{grid-template-columns:minmax(0,640px)}
+.dr-pairs{margin-top:var(--sp4)}.dr-pairs .si-h{font-size:var(--fs-lg)}
+
+@media (max-width:1100px){.dr-form.dr-n3{grid-template-columns:repeat(2,minmax(0,1fr))}.dr-ax,.dr-lanes li{grid-template-columns:170px minmax(0,1fr) 160px;gap:var(--sp4)}}
+@media (max-width:900px){
+.dr-t .dr-car{flex:1 1 100%;margin-left:40px;font-size:13.5px;color:var(--fg2)}.dr-t .dr-car span{display:inline;margin-left:var(--sp2);font-size:13.5px}
+.ar-t.dr-t .ar-row2 td{min-width:0;max-width:100%}
+.dr-form.dr-n3,.dr-form.dr-n1{grid-template-columns:minmax(0,1fr)}
+.ar-box .t.dr-big tbody tr{position:relative;padding-left:44px}.ar-box .t.dr-big td:first-child{position:absolute;left:14px;top:14px;grid-column:auto;font:600 16px/1.5 var(--serif);color:var(--muted)}}
+@media (max-width:700px){
+/* a career reads name, line, figure: the line takes the full width */
+.dr-ax{grid-template-columns:minmax(0,1fr)}.dr-ax>span{display:none}
+.dr-lanes li{grid-template-columns:minmax(0,1fr) auto;gap:var(--sp1) var(--sp3);padding:12px 0}.dr-lane{grid-column:1/-1;grid-row:2;min-height:36px}.dr-fig{text-align:right;max-width:46vw}.dr-fig b{font-size:15.5px}}
+@media (max-width:600px){.dr-hero .ar-stats{gap:var(--sp3) var(--sp4)}}
+.ind-empty .btn-quiet,.ind-empty .btn-quiet:hover{color:var(--fg)}

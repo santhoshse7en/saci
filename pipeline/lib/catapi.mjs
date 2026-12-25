@@ -74,6 +74,26 @@ export function listPage(rows, { kind, q = '', sort = '', y = 0, p = 1 }) {
   return { total: rows.length, fit: listFit(rows, q), page, pages, per: PER, rows: rows.slice((page - 1) * PER, page * PER) };
 }
 
+// The Films page (/films): one page of the film archive, lists/archive.json (built by lib/filmspage.mjs archiveData).
+// data: { inds, people, studios, az, rows }, rows newest first, undated last; az = row positions in title order.
+// Row: [id, title, poster, year, date, path, status, industries, language, directors, studios, gross, gross disputed,
+// verdict, verdict disputed, genres, box-office list records]. directors and studios are positions in the name lists.
+// status null = Released; path null = the catalogue path the client builds; gross and verdict null = none on record.
+export const UPCOMING = ['Upcoming', 'Planned', 'In Production', 'Post Production'];
+export function archivePage(data, { ind = 'all', q = '', dir = '', co = '', sort = '', from = 0, to = 0, lang = '', genre = '', box = '', verdict = '', st = '', p = 1 } = {}) {
+  const has = (names, text) => { const hit = new Set(); names.forEach((x, i) => { if (nameMatch(x, text)) hit.add(i); }); return hit; };
+  const D = norm(dir) ? has(data.people, dir) : null, C = norm(co) ? has(data.studios, co) : null, Q = norm(q);
+  const keep = r => (ind === 'all' || r[7].includes(ind)) && (st === 'all' || (st === 'upcoming' ? UPCOMING.includes(r[6]) : !r[6] || r[6] === 'Released'))
+    && (!from || (r[3] && r[3] >= from)) && (!to || (r[3] && r[3] <= to)) && (!lang || r[8] === lang) && (!genre || r[15].includes(genre)) && (!verdict || r[13] === verdict)
+    && (!box || (box === 'gross' ? r[11] != null : r[16] > 0)) && (!D || r[9].some(i => D.has(i))) && (!C || r[10].some(i => C.has(i))) && (!Q || nameMatch(r[1], q));
+  let rows = (sort === 'az' || sort === 'za' ? data.az.map(i => data.rows[i]) : data.rows).filter(keep);
+  if (sort === 'za') rows.reverse();
+  else if (sort === 'old') rows = [...rows.filter(r => r[3]).reverse(), ...rows.filter(r => !r[3])];
+  else if (sort === 'gross' || sort === 'low') rows.sort((a, b) => (a[11] == null) - (b[11] == null) || (sort === 'low' ? a[11] - b[11] : b[11] - a[11])); // no figure sorts last either way
+  const pages = Math.max(1, Math.ceil(rows.length / PER)), page = Math.min(Math.max(1, p | 0), pages);
+  return { total: rows.length, page, pages, per: PER, rows: rows.slice((page - 1) * PER, page * PER).map(r => { const o = r.slice(); o[9] = r[9].map(i => data.people[i]); o[10] = r[10].map(i => data.studios[i]); return o; }) };
+}
+
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': status === 200 ? 'private, max-age=3600' : 'no-store', 'x-robots-tag': 'noindex', ...extra } });
 
 // Handle one /data/cat request. io.asset(path) -> Promise<object|null> reads an export file (bypassing this gate);
@@ -96,6 +116,13 @@ export async function handle(request, io, allow) {
   }
   if (p === '/data/cat/list') {
     const q = u.searchParams, ind = q.get('ind') ?? 'all', kind = q.get('kind');
+    if (kind === 'archive') {
+      const data = await io.asset('/data/cat/lists/archive.json'); if (!data) return json({ error: 'Not found' }, 404);
+      if (ind !== 'all' && !data.inds.includes(ind)) return json({ error: 'Unknown list' }, 400);
+      const o = { ind }; for (const k of ['q', 'dir', 'co', 'sort', 'lang', 'genre', 'box', 'verdict', 'st']) o[k] = (q.get(k) ?? '').slice(0, 80);
+      for (const k of ['from', 'to', 'p']) o[k] = +q.get(k) || 0;
+      return json(archivePage(data, o));
+    }
     if (!KINDS.includes(kind) || !(ind === 'all' || meta.industries?.includes(ind))) return json({ error: 'Unknown list' }, 400);
     const rows = await io.asset(`/data/cat/lists/${ind}-${kind}.json`); if (!rows) return json({ error: 'Not found' }, 404);
     return json(listPage(rows, { kind, q: (q.get('q') ?? '').slice(0, 80), sort: q.get('sort') ?? '', y: +q.get('y') || 0, p: +q.get('p') || 1 }));

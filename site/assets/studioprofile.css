@@ -1,0 +1,56 @@
+/* Studio profile (pipeline/lib/studioprofile.mjs). Loads after directorprofile.css and reuses its dp- figures; additions are sp- prefixed.
+   Role colours say what the company did; verdict colours (g-) stay for results. */
+.sp-production{--k:var(--gold2)}.sp-distribution{--k:var(--src)}
+.sp-both{--k:var(--gold2);background:repeating-linear-gradient(135deg,var(--gold2) 0 4px,var(--src) 4px 8px)!important}
+.sp-hero .co-bd{display:flex;inset:0 0 0 auto;width:58%;opacity:.15}
+.sp-hero .pf-id h1{overflow-wrap:anywhere}
+
+/* role ledger */
+.sp-led th[scope=row]{white-space:nowrap;font-weight:600}
+.sp-led td{font-variant-numeric:tabular-nums}.sp-led td small{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
+.sp-led td b{font:600 22px/1 var(--serif);color:var(--gold)}
+.sp-k{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:3px;background:var(--k)}
+.sp-ov>p{margin:var(--sp3) 0 0;max-width:90ch}
+
+/* role switch */
+.sp-sw,.sp-tl{margin-bottom:var(--sp5)}
+.js .sp-ph{display:none}.sp-ph{margin:0 0 var(--sp4);font:600 20px/1.3 var(--serif)}
+.sp-panel[hidden]{display:none}
+.sp-nr{margin-top:var(--sp6)}
+.sp-note{margin:0 0 var(--sp4);font-size:14px;color:var(--fg2)}
+
+/* notable films */
+@media (min-width:1100px){.dp-mile.sp-mile{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.sp-mile .sp-sub{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.sp-mile .sp-g{font-size:13px;font-variant-numeric:tabular-nums;color:var(--fg2)}
+.sp-mile .dp-po{overflow:hidden;border-radius:var(--r2)}
+.sp-mile .dp-po img{transition:transform .25s}.sp-mile .dp-po:hover img{transform:scale(1.04)}
+
+/* releases per year */
+.sp-scroll{overflow-x:auto;padding-bottom:4px}
+.sp-yrs{list-style:none;display:flex;gap:4px;margin:0;padding:0;min-width:min-content}
+.sp-yrs li{flex:1 0 24px;max-width:72px;min-width:0;display:flex;flex-direction:column;text-align:center}
+.sp-long li{flex-basis:18px}.sp-long{gap:2px}
+.sp-yrs li>span{margin-top:6px;font-size:12px;line-height:1.3;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;justify-content:center}
+.sp-yrs li>.sp-q{visibility:hidden}
+.sp-yr,.sp-no::before{height:190px;border-bottom:1px solid var(--line2)}
+.sp-no::before{content:""}
+.sp-yrs li>.sp-yr.sp-yr{justify-content:flex-end;align-items:stretch;gap:0;min-height:0}
+.sp-yr{display:flex;flex-direction:column;justify-content:flex-end;width:100%;margin:0;padding:22px 0 0;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:none;color:var(--fg2);font:600 12px/1 var(--font);cursor:pointer}
+.sp-yr em{font-style:normal;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.sp-yr i{display:block;flex:none;min-height:3px;background:var(--k);margin-top:1px}.sp-yr i:first-of-type{border-radius:3px 3px 0 0}
+.sp-yr:hover:not(:disabled),.sp-yr[aria-pressed=true]{background:color-mix(in srgb,var(--fg) 7%,transparent)}
+.sp-yr[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--accent);color:var(--fg)}
+.sp-yr:disabled{cursor:default}
+[data-show=production] .sp-distribution,[data-show=distribution] .sp-production{display:none}
+.dp-key .sp-production,.dp-key .sp-distribution{background:var(--k)}
+
+@media (max-width:640px){
+  .sp-hero .co-bd{display:none}
+  .sp-led thead{display:none}.sp-led,.sp-led tbody,.sp-led tr{display:block}
+  .sp-led tr{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp3);padding:var(--sp4) 0;border-top:1px solid var(--line)}
+  .sp-led th[scope=row]{grid-column:1/-1;padding:0;border:0;font-size:17px}
+  .sp-led td{display:block;padding:0;border:0;min-width:0}.sp-led td::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--muted)}
+  .sp-yrs li{flex-basis:28px}.sp-long li{flex-basis:26px}
+}
+@media (prefers-reduced-motion:reduce){.sp-mile .dp-po img{transition:none}}

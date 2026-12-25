@@ -6,16 +6,6 @@
   { const mq = matchMedia('(max-width:640px)'), sync = () => $$('.fgrp').forEach(d => { d.open = !mq.matches; }); sync(); mq.addEventListener('change', sync); }
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-  // Podium scores count up when a podium is shown (page load or industry switch); off under reduced motion.
-  { const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const count = pod => { if (still.matches || pod.hidden) return; $$('.sp-sc', pod).forEach(el => { const t = el.firstChild; if (!t || t.nodeType !== 3) return;
-      const end = Number(el.dataset.v ??= t.nodeValue), d = el.closest('.sp-1') ? 1100 : el.closest('.sp-2') ? 850 : 650, t0 = performance.now() + (el.closest('.sp-1') ? 900 : 500);
-      const tick = now => { const p = Math.max(0, Math.min(1, (now - t0) / d)); t.nodeValue = (end * (1 - (1 - p) ** 3)).toFixed(1); if (p < 1) requestAnimationFrame(tick); };
-      t.nodeValue = '0.0'; requestAnimationFrame(tick); }); };
-    const pods = $$('.sp-pod'); pods.forEach(count);
-    const mo = new MutationObserver(ms => ms.forEach(m => { if (!m.target.hidden) count(m.target); }));
-    pods.forEach(p => mo.observe(p, { attributes: true, attributeFilter: ['hidden'] })); }
-
   // ---------- mobile menu ----------
   const top = $('.top'), menuBtns = $$('.top .navt'), srt = $('.srt'), hs = $('#hsrch');
   const setSearch = open => { if (!hs) return; hs.hidden = !open; srt.setAttribute('aria-expanded', String(open)); if (open) { setMenu(false); requestAnimationFrame(() => $('input', hs).focus()); } };
@@ -205,6 +195,7 @@
     // Labels keep a constant on-screen size, so on a narrow screen they can be wider than the margin drawn for them:
     // shift the whole axis right by the overflow (the backdrop then covers what it overlaps).
     const sync = () => {
+      if (!svg.clientWidth) return; // in a hidden panel: synced again on the resize event its switch sends
       const k = vb.width / svg.clientWidth; g.removeAttribute('transform'); bg.remove(); const over = Math.max(0, vb.x + 2 - g.getBBox().x);
       bg.setAttribute('x', vb.x - over); bg.setAttribute('width', gutter + 2 * over - vb.x + 4); g.prepend(bg);
       g.setAttribute('transform', `translate(${(ch.scrollLeft * k + over).toFixed(1)} 0)`); g.classList.toggle('on', ch.scrollLeft > 1 || over > 0);
@@ -265,6 +256,8 @@
   // ---------- head to head ----------
   // Row (pooled All India SACI RANK board, every industry): {n name, r rank, s SACI RANK, cf confidence, h href, i image, id slug, ind home industry,
   //   ls industries, d since, f films, rt rated, hi hits, hr hit rate, c1 ₹100 Cr films, gr grossed, md median gross, bg biggest gross, bgt its title,
+  //   directors also cy career years, ce latest film year, dn films directed, dr of them in the last 10 years, dt typical gap in months;
+  //   studios the same (dn films produced) with sa share and sn count of ranked films made alone, im films per industry;
   //   k Tamil career measures or null: {s, lo, hi, c [six parts], bf best-scored film}}. Missing stays null and names no leader.
   // One block per SACI RANK category (section[data-cmp]: stars, directors, production); each has its own pickers and data.
   // ?cat= picks the category shown, ?vs= the pair within it. Categories never mix.
@@ -281,13 +274,13 @@
     const A = $('[data-ca]', sec), B = $('[data-cb]', sec);
     if (D?.length > 1) {
       const PARTS = [['Film performance', 'How good the films are on average'], ['Box office', 'Box-office power from tracked grosses'], ['Hit rate', 'How often the films hit'], ['Consistency & form', 'How steady, and how the latest films did'], ['Productivity', 'How busy, when the films are good'], ['Longevity', 'Career span']]; // Tamil career measures, in the order of k.c[]
-      const FILMS = { star: 'Lead films', director: 'Directed films', studio: 'Productions' }[one] ?? 'Films';
+      const FILMS = { star: 'Lead films', director: 'Films in SACI RANK', studio: 'Productions' }[one] ?? 'Films';
       const bySlug = new Map(D.map((r, i) => [r.id, i]));
       const cr = v => `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 })} Cr`;
       const head = (r, side) => {
         const img = r.i ? `<img src="${esc(r.i)}" alt="" width="96" height="120">` : `<span class="ci-i" aria-hidden="true">${esc(r.n.split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</span>`;
         const name = r.h ? `<a href="${esc(r.h)}">${esc(r.n)}</a>` : esc(r.n);
-        return `<div class="cw ${side}">${img}<div><b class="cn">${name}</b><span class="cx">SACI RANK #${r.r}${r.ind ? ` · ${esc(r.ind)}` : ''}${r.d ? ` · ${one === 'star' ? 'first credit' : 'since'} ${r.d}` : ''}</span></div></div>`;
+        return `<div class="cw ${side}">${img}<div><b class="cn">${name}</b><span class="cx">SACI RANK #${r.r}${r.ind ? ` · ${esc(r.ind)}` : ''}${r.d ? ` · ${one === 'star' ? 'first credit' : one === 'studio' ? 'films from' : 'since'} ${r.d}` : ''}</span></div></div>`;
       };
       // One metric row. better: 'high' marks the larger value as the leader; null shows the values as context only.
       const row = (label, hint, av, bv, { show = v => v, bar = null, better = 'high', sub = ['', ''] } = {}) => {
@@ -330,6 +323,19 @@
           row('Industries', 'Languages of these films, most first', a.ls || null, b.ls || null, { better: null }),
           row('Best-scored film', 'Highest Tamil film score', k.bf || null, m.bf || null, { better: null }),
         ];
+        const months = v => v < 24 ? `${v} month${v === 1 ? '' : 's'}` : `${(v / 12).toFixed(1)} years`;
+        const making = one === 'studio' ? [
+          row('Portfolio', 'Every released Indian film, in any industry', a.dn || null, b.dn || null, { better: null }),
+          row('Years on record', 'First to latest released film', a.cy ?? null, b.cy ?? null, { show: v => `${v} year${v === 1 ? '' : 's'}`, better: null, sub: [a.cy ? `${a.d}–${a.ce}` : '', b.cy ? `${b.d}–${b.ce}` : ''] }),
+          row('Last 10 years', 'Films released in that time', a.dn ? a.dr : null, b.dn ? b.dr : null, { better: null }),
+          row('Made alone', 'Ranked films with no other studio credited', a.sa ?? null, b.sa ?? null, { show: pct, better: null, sub: [a.f ? `${a.sn} of ${a.f}` : '', b.f ? `${b.sn} of ${b.f}` : ''] }),
+          row('Industry spread', 'Portfolio films by language', a.im || null, b.im || null, { better: null }),
+        ] : one !== 'director' ? [] : [
+          row('Career length', 'First to latest released film', a.cy ?? null, b.cy ?? null, { show: v => `${v} year${v === 1 ? '' : 's'}`, better: null, sub: [a.cy ? `${a.d}–${a.ce}` : '', b.cy ? `${b.d}–${b.ce}` : ''] }),
+          row('Films directed', 'Every released Indian film, in any industry', a.dn || null, b.dn || null, { better: null }),
+          row('Last 10 years', 'Films directed in that time', a.dn ? a.dr : null, b.dn ? b.dr : null, { better: null }),
+          row('Typical gap', 'Median time between films', a.dt ?? null, b.dt ?? null, { show: months, better: null }),
+        ];
         // Summary: built only from the rows above. Counted measures are the non-headline career and box-office rows
         // (plus the Tamil measures when both have them); a missing value is neither a win nor a loss.
         const counted = [...career, ...box, ...(both ? tamil : [])].filter(r => !r.headline && r.t);
@@ -351,6 +357,7 @@
 <div class="cgrid">${group('Career performance', 'SACI RANK scores every industry in one pool, out of 100; confidence reflects how many sourced films stand behind it. Verdicts count only after six months; a newer release is never a hit.', career, a, b)}
 ${group('Box-office performance', 'Worldwide gross (all territories), nominal ₹ crore as sourced, not adjusted for inflation or market size. A dash means no sourced figure; it never counts as a loss.', box, a, b)}
 ${!a.k && !b.k ? '' : group('Tamil career profile', both ? 'Six measures of Tamil films since 2000.' : 'Six measures of Tamil films since 2000. Careers outside Tamil cinema are not measured this way, so they show a dash and are not counted.', tamil, a, b, both)}
+${making.length ? group(one === 'studio' ? 'Production portfolio' : 'Filmmaking career', `From catalogue credits, films before 2000 and streaming releases included. ${one === 'studio' ? 'Size and age describe a studio' : 'Length and pace describe a career'}; they are not a contest.`, making, a, b, false) : ''}
 ${group('Filmography', 'Counts give context, not a ranking, so these rows have no leader.', film, a, b, false)}</div>`;
         if (push) syncUrl(a, b);
       };

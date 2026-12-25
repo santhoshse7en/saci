@@ -5,18 +5,40 @@
 .ar-sec .si-h,.ar-box .si-h,.ar-m .si-h{margin-top:6px}
 .ar-sec .sub,.ar-box .sub{margin:var(--sp2) 0 0}
 
-/* hero: the shared podium banner, compact enough to leave the ranking in view */
+/* hero: compact enough to leave the ranking in view */
 .ar-hero{padding-top:clamp(24px,2.4vw,40px)}
 .ar-hero .hcopy{padding-bottom:clamp(24px,2.4vw,40px)}
 .ar-hero h1{font-size:clamp(34px,3.6vw,52px);margin:12px 0 14px}
 .ar-hero h1 em{display:block;white-space:nowrap} /* same two lines for every industry: the name never breaks */
 .ar-hero .ctas{margin-top:var(--sp5)}
-.ar-hero .sp-ph{width:clamp(84px,7vw,112px)}.ar-hero .sp-1 .sp-ph{width:clamp(108px,9vw,144px)}
-.ar-hero .sp-sc{font-size:clamp(22px,2vw,30px)}.ar-hero .sp-1 .sp-sc{font-size:clamp(28px,2.6vw,38px)}
-.ar-hero .sp-pl{height:40px;font-size:22px}.ar-hero .sp-1 .sp-pl{height:72px;font-size:32px}.ar-hero .sp-2 .sp-pl{height:54px}
 .ar-stats{display:flex;flex-wrap:wrap;gap:var(--sp3) var(--sp6);margin:var(--sp5) 0 0}
 .ar-stats div{display:flex;flex-direction:column-reverse}
 .ar-stats dt{font-size:13px;color:var(--muted)}.ar-stats dd{margin:0;font:700 26px/1.1 var(--font);font-variant-numeric:tabular-nums;color:#fff}
+
+/* hero top three (Actors, Directors): portrait frames over a darkened still from the leader's biggest film (cinematic panel, dark in both themes) */
+.ar-hero{align-items:end;isolation:isolate}
+.dr-bd{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.dr-bd i{position:absolute;inset:0;background:center 25%/cover;opacity:.8;filter:saturate(.6)}
+.dr-bd::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0f0c0b 22%,rgba(15,12,11,.6) 55%,rgba(15,12,11,.2)),linear-gradient(0deg,rgba(15,12,11,.9),transparent 55%)}
+.dr-stage{min-width:0;align-self:end;width:100%;max-width:720px;justify-self:end;padding-bottom:14px}
+.dr-cast{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1.32fr 1fr 1fr;align-items:end;gap:12px}
+.dr-fa{position:relative;display:block;overflow:hidden;border-radius:var(--r2);background:#1a1513;color:#fff;box-shadow:0 18px 40px rgba(0,0,0,.5);outline-offset:3px}.dr-fa:hover{text-decoration:none}
+.dr-ph{display:block;aspect-ratio:3/4.9}.dr-f1 .dr-ph{aspect-ratio:3/4.6} /* the text sits below the face, not on it */
+.dr-ph img{display:block;width:100%;height:76%;object-fit:cover;object-position:50% 15%;filter:saturate(.72) contrast(1.04);transition:filter .3s,transform .5s}
+.dr-fa:hover img,.dr-fa:focus-visible img{filter:none;transform:scale(1.03)}
+.dr-in{display:grid;place-items:center;height:100%;padding-bottom:35%;font:600 clamp(34px,4vw,60px)/1 var(--serif);color:#8d7b6c;background:linear-gradient(160deg,#3a2a24,#1a1513)}
+.dr-fa::after{content:"";position:absolute;inset:44% 0 0;background:linear-gradient(0deg,#0e0b0a 48%,rgba(14,11,10,.72) 72%,transparent);pointer-events:none}
+.dr-rk{position:absolute;z-index:1;left:0;top:0;min-width:34px;padding:7px 10px;border-radius:0 0 var(--r1) 0;background:rgba(15,12,11,.82);font:700 18px/1 var(--serif);text-align:center;color:#e9d6c3}
+.dr-f1 .dr-rk{background:var(--gold);color:#2b1a05;font-size:22px}
+.dr-ft{position:absolute;z-index:1;inset:auto 0 0;display:flex;flex-direction:column;padding:12px}
+.dr-nm{font:600 clamp(15px,1.25vw,19px)/1.15 var(--serif);text-wrap:balance;text-shadow:0 0 3px #000,0 0 10px rgba(0,0,0,.85)}.dr-f1 .dr-nm{font-size:clamp(20px,1.9vw,28px)}
+.dr-sc{margin:4px 0 2px;font:700 clamp(21px,1.8vw,28px)/1.1 var(--font);font-variant-numeric:tabular-nums;color:#e9d6c3}.dr-f1 .dr-sc{font-size:clamp(30px,2.8vw,42px);color:var(--gold)}
+.dr-mt{font-size:12.5px;line-height:1.45;color:#d3c5b8}.dr-cf.low{color:#ff9d8f}
+.dr-cap{margin:10px 0 0;font:600 12px/1.4 var(--mono);letter-spacing:.06em;text-align:right;color:#bfae9f}
+@media (max-width:900px){.dr-bd::after{background:linear-gradient(0deg,rgba(15,12,11,.55),#0f0c0b 88%)}.dr-stage{justify-self:stretch;max-width:none}}
+@media (max-width:600px){.dr-cast{gap:8px;grid-template-columns:1.2fr 1fr 1fr}.dr-ft{padding:8px}.dr-mt{font-size:12px;line-height:1.35}.dr-rk{min-width:28px;padding:5px 7px;font-size:15px}.dr-f1 .dr-rk{font-size:17px}
+.dr-nm{font-size:14px}.dr-f1 .dr-nm{font-size:17px}.dr-sc{font-size:19px}.dr-f1 .dr-sc{font-size:26px}.dr-ph,.dr-f1 .dr-ph{aspect-ratio:auto;height:238px}.dr-f1 .dr-ph{height:262px}.dr-ph img{height:62%}.dr-fa::after{inset:36% 0 0}}
+@media (prefers-reduced-motion:reduce){.dr-fa:hover img,.dr-fa:focus-visible img{transform:none}}
 
 .ar-jump{display:flex;gap:var(--sp5);margin-top:var(--sp4);overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
 .ar-jump a{flex:none;padding:12px 0;font-size:14.5px;font-weight:600;color:var(--fg2)}.ar-jump a:hover{color:var(--gold);text-decoration:none}
@@ -84,7 +106,6 @@
 
 /* box office */
 .ar-box .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.ar-box .seg::-webkit-scrollbar{display:none}
-.ar-hero .sp-cap{font-size:12px}
 .ar-box .hd{align-items:flex-end}.ar-qn{margin:var(--sp5) 0 var(--sp3);font:600 var(--fs-lg)/1.3 var(--serif)}
 .ar-p{display:flex;align-items:center;gap:10px}.ar-p .av{flex:none;width:36px;height:36px}
 .ar-box td,.ar-lazy td{vertical-align:middle}
@@ -127,6 +148,5 @@ button.ar-slot{border-style:solid;color:var(--fg);cursor:pointer}button.ar-slot:
 .ar-p a,.si-cn a,.ar-qs a,.ar-facts a,.ar-m p a{display:inline-block;padding:4px 0}.ar-box td>a,.si-yf a,.si-cl a{display:inline-block;padding:2px 0}}
 @media (min-width:601px) and (max-width:900px){.ar-t .ar-cf{margin-left:0}}
 @media (max-width:600px){.ar-hero{padding:22px 18px 0}.ar-hero h1{font-size:clamp(26px,8.6vw,32px)}.ar-hero .ctas{margin-top:var(--sp4)}.ar-hero .ctas .btn{padding-inline:16px}.ar-stats{gap:var(--sp3) var(--sp5);margin-top:var(--sp4)}.ar-stats dd{font-size:21px}
-.ar-hero .sp-ph{width:64px}.ar-hero .sp-1 .sp-ph{width:84px}.ar-hero .sp-1 .sp-pl{height:52px}.ar-hero .sp-2 .sp-pl{height:40px}.ar-hero .sp-pl{height:30px}
 .ar-qs{grid-template-columns:1fr}.ar-t1 .ar-n .av{width:52px;height:52px}.ar-t1 .ar-n a{font-size:18px}
 .ar-tray{left:12px;right:12px;max-width:none;transform:none;flex-wrap:wrap}.ar-slots{flex:1 1 100%}.ar-slot{flex:1 1 0;overflow:hidden}.ar-tray>.btn{flex:1}.ar-traying .foot{padding-bottom:150px}}
