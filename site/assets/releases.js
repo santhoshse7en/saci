@@ -28,7 +28,7 @@
     ex.addEventListener('pointerout', hide); ex.addEventListener('focusout', hide);
 
     // ---------- year finder ----------
-    const f = $('.rl-find', box), q = $('input', f), msg = $('.rl-fm', f);
+    const f = $('.rl-find', box) ?? document.querySelector(`.rl-top[data-ind="${box.closest('[data-ind]').dataset.ind}"] .rl-find`), q = $('input', f), msg = $('.rl-fm', f);
     const read = raw => { const t = raw.trim().toLowerCase(); let m;
       if (!t) return {}; if (/^(busiest|record|peak)/.test(t)) return { y: D.peak }; if (/^(latest|last|newest)/.test(t)) return { y: end }; if (/^(earliest|first|oldest)/.test(t)) return { y: D.y0 };
       if ((m = t.match(/^(\d{3}0|\d0)['’]?s$/))) { const d = Number(m[1]); return { d: d > 99 ? d : [1900 + d, 2000 + d].find(v => v + 9 >= D.y0 && v <= end) ?? 1900 + d }; }

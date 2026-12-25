@@ -1,0 +1,104 @@
+/* Full-screen openings, on every page (loaded last): the page's opening runs edge to edge under a see-through header, with
+   the industry bar at its foot where a page has one. Two shapes: .fhero, passed to page() as `hero` and outside .wrap; and
+   .fopen, any block inside the content that bleeds to the window edges. Header, bar and openings keep the dark tokens in
+   both themes (style.css). Scroll behaviour: app.js. */
+html.full{--hdr:72px;--stk:0px}
+html.full.hback{--stk:var(--hdr)}
+html.full:has(.gbar:not([hidden])){--stk:57px} /* only the industry bar stays while reading down */
+html.full.hback:has(.gbar:not([hidden])){--stk:calc(var(--hdr) + 57px)}
+html.full,.full body{overflow-x:clip} /* .fopen measures in vw, which counts the scrollbar; both, or the body hands its clip to the window */
+
+/* header: over the picture; once scrolled past (.hfix) it waits above the screen and slides in on the way up (.hback) */
+.full .top{position:absolute;left:0;right:0;top:0;z-index:70;color:var(--fg);--muted:#c9bdb2;border-bottom:0;background:linear-gradient(180deg,rgba(15,12,11,.88),rgba(15,12,11,.5) 62%,transparent)}
+.full .top.open,.full .top:has(#hsrch:not([hidden])),.full.hfix .top{background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.full.hfix .top{position:fixed;transform:translateY(-101%)}
+.full.hlive .top{transition:transform .22s ease}
+.full.hfix.hback .top{transform:none}
+.full nav[aria-label=Main] a[aria-current=page]::after{bottom:0}
+.full .srt span{overflow:hidden;text-overflow:ellipsis}
+.full .srt svg{flex:none}
+@media (min-width:1001px){
+.js.full .srt{display:flex;align-items:center;gap:10px;flex:0 1 270px;min-width:0;width:auto;height:44px;padding:0 16px;border:1px solid rgba(244,237,230,.45);border-radius:99px;background:rgba(15,12,11,.55);color:var(--fg2);font:400 14.5px/1 var(--font);white-space:nowrap}
+.js.full .srt:hover,.js.full .srt[aria-expanded=true]{color:var(--fg);border-color:var(--gold)}}
+@media (max-width:1000px){.full .srt span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.full .top .ib{color:var(--fg)}.full .navt{background:rgba(15,12,11,.55);border-color:rgba(244,237,230,.28)}
+.js.full .menu nav[aria-label=Main] a[aria-current=page]::after{bottom:10px}}
+
+/* picture: one still behind the opening, darkened where the words are */
+.dr-bd{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.dr-bd i{position:absolute;inset:0;background:center 25%/cover}
+.full .dr-bd i{opacity:.95;filter:saturate(.8)}
+.dr-bd::after{content:"";position:absolute;inset:0}
+.full .dr-bd::after,.fopen .tm-bd::after{background:linear-gradient(90deg,rgba(15,12,11,.94) 8%,rgba(15,12,11,.55) 48%,rgba(15,12,11,.12)),linear-gradient(0deg,#0f0c0b 2%,transparent 60%)}
+.full :is(.hm-hero,.fx-hero,.rl-hero,.st-hero,.rc-hero)>.dr-bd::after,.full .rc-top .dr-bd::after,.fopen:has(>.pf-hero)>.dr-bd::after{background:linear-gradient(90deg,rgba(15,12,11,.94) 8%,rgba(15,12,11,.74) 55%,rgba(15,12,11,.64)),linear-gradient(0deg,#0f0c0b 4%,transparent 60%)} /* words on both sides */
+@media (min-width:1281px){.full .dr-bd i[style*="--l"]{background-image:var(--l)!important}} /* larger still, over the inline one */
+@media (max-width:900px){.full .dr-bd::after,.full .rc-top .dr-bd::after{background:linear-gradient(0deg,#0f0c0b 22%,rgba(15,12,11,.5))}
+.full :is(.hm-hero,.fx-hero,.rl-hero,.st-hero,.rc-hero)>.dr-bd::after,.fopen:has(>.pf-hero)>.dr-bd::after,.fopen .tm-bd::after{background:linear-gradient(0deg,#0f0c0b 22%,rgba(15,12,11,.82) 62%,rgba(15,12,11,.5))}}
+
+/* screen-high openings. .fhero keeps a dark band under the header when an industry has no ranking and its hero is hidden. */
+.fhero{min-height:var(--hdr);background:#0f0c0b}
+.full .hero2:is(.ar-hero,.fx-hero,.rl-hero,.ai-hero,.hub-hd,.hm-hero,.nf){--pb:36px;--px:max(var(--gutter),calc(50% - var(--maxw)/2 + var(--gutter)));margin:0;border:0;border-radius:0;background:#0f0c0b;isolation:isolate;min-height:calc(min(100vh,1080px) - 57px);min-height:calc(min(100svh,1080px) - 57px);padding:calc(var(--hdr) + 28px) var(--px) var(--pb)}
+.full .hero2:is(.hm-hero,.nf){min-height:min(100vh,1080px);min-height:min(100svh,1080px);--px:calc(50vw - 50%)} /* no industry bar below; bleeds from .wrap */
+.full .hero2:is(.ar-hero,.fx-hero,.rl-hero,.ai-hero,.hub-hd,.hm-hero,.nf)::after{display:none}
+.full .ar-hero{align-items:end}
+.full .ar-hero .hcopy{align-self:end;padding-bottom:22px}
+.full .hero2:is(.ar-hero,.ai-hero,.hub-hd) h1{font-size:clamp(44px,5.6vw,84px);line-height:1.02;margin:14px 0 20px}
+.full .hero2:is(.fx-hero,.rl-hero) :is(h1,.hx){font-size:clamp(40px,4.6vw,70px)}
+.full .hero2:is(.ai-hero,.hub-hd){grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;gap:clamp(24px,2.6vw,40px);--pb:0px}
+.full .hero2:is(.ai-hero,.hub-hd) .hcopy{align-self:end;max-width:820px}
+.full .hero2.fx-hero{grid-template-rows:1fr auto;--pb:28px}
+.full .fx-hero>:is(.fx-copy,.fx-wall){align-self:end}
+.full .hero2.rl-hero{align-items:end}
+.full .hub-hd:not(:has(>.dr-bd)){min-height:0;padding-top:calc(var(--hdr) + clamp(40px,8vw,120px))} /* no still for this industry: no empty screen */
+.full .hero2.hm-hero{display:flex;flex-direction:column;align-items:stretch;gap:0;--pb:0px}
+.hm-hero .hm-top{flex:1}
+.ai-hero .ai-still{top:calc(var(--hdr) + 14px)}
+.full .hero2 .crumbs{margin:0 0 var(--sp4)}
+.full .hub-stats{gap:0;margin:0;border-top:1px solid rgba(255,255,255,.16)}
+.full .hub-stats li{padding:18px 20px 24px;border:0;border-radius:0;background:none}.full .hub-stats li:first-child{padding-left:0}.full .hub-stats li+li{border-left:1px solid rgba(255,255,255,.12)}
+.full .hub-stats b{font-size:clamp(28px,2.6vw,40px);line-height:1.1}
+
+/* .fopen: bleeds from the content column to the window edges; no overflow clip, search lists open over what follows */
+main.wrap:has(.fopen){padding-top:0}
+.fopen{position:relative;z-index:2;isolation:isolate;margin:0 calc(50% - 50vw) var(--sp6);color:var(--fg);background:#0f0c0b;padding:calc(var(--hdr) + clamp(28px,4vw,64px)) calc(50vw - 50%) var(--sp6)}
+.fhero .fopen{margin:0;padding-inline:max(var(--gutter),calc(50% - var(--maxw)/2 + var(--gutter)))}
+.full .hero2.fopen{margin:0 calc(50% - 50vw) var(--gap)}
+.hiw:has(>.fopen){margin-top:0}
+.fopen:not(.hero2)>h1{margin:0;color:#fff;font:600 clamp(38px,4.8vw,72px)/1.05 var(--serif);letter-spacing:-.025em;text-wrap:balance}
+.fopen:not(.hero2)>:is(.lede,.muted,.note){max-width:68ch;margin:16px 0 0;color:#e3d3c6;font-size:clamp(16px,1.3vw,18.5px);line-height:1.6}
+.fopen>.crumbs{margin:0 0 var(--sp4)}.fopen>.pager{margin:var(--sp4) 0 0}
+.fopen+*{margin-top:0}
+.full .fopen .crumbs,.full .fhero .crumbs{color:#c9bdb2}
+
+.fopen>.note{padding:0;border:0;background:none}
+
+/* profiles and film pages: the hero sits at the foot of the picture, without its own card */
+.fopen:has(>.dr-bd,.tm-bd){display:flex;flex-direction:column;min-height:min(82vh,860px);min-height:min(82svh,860px)}
+.fopen:not(.hero2)>:is(.pf-hero,.head){margin-top:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.fopen>.pf-hero:is(.dp-hero,.pf-co){position:static;isolation:auto;overflow:visible}
+.fopen:has(.co-bd){overflow:hidden}
+.fopen .tm-bd{position:absolute;inset:0;z-index:-1;height:auto;margin:0;border-radius:0}
+.fopen .tm-bd img{opacity:.95;object-position:center 25%;filter:saturate(.8)}
+.mv>.fopen .head{align-items:flex-end}
+
+/* industry bar: plain names in one line, the pick in gold */
+.full .gbar{top:0;z-index:60;background:var(--bg);border-block:1px solid var(--line);box-shadow:none;color:var(--fg)}
+.full.hlive .gbar{transition:top .22s ease}
+.full.hfix.hback .gbar{top:var(--hdr)}
+.full .gbar .wrap{align-items:stretch;min-height:55px}
+.full .gind{align-items:stretch}.full .gind .eyebrow{display:none} /* still names the group (aria-labelledby) */
+.full .gind .seg{flex:1 1 auto;align-items:stretch;justify-content:space-between;gap:0;padding:0;border:0;border-radius:0;background:none}
+.full .gind .seg button{min-height:55px;padding:0 clamp(2px,.4vw,8px);border:0;border-block:3px solid transparent;border-radius:0;background:none;color:var(--muted);font:500 clamp(13.5px,1.05vw,15px)/1 var(--font)}
+.full .gind .seg button:hover{color:var(--fg)}
+.full .gind .seg button[aria-pressed=true]{background:none;color:var(--gold);font-weight:700;border-bottom-color:var(--gold)}
+.full .ar-t thead th{transition:top .22s ease}
+.full .fbody{padding-block:var(--sp4) calc(var(--gap)*1.5)}
+
+@media (max-width:1000px){
+.full .gind .seg{justify-content:flex-start}.full .gind .seg button{padding:0 14px;font-size:15px}.full .gind .seg button:first-child{padding-left:0}
+.full .hero2:is(.ar-hero,.fx-hero,.rl-hero){align-content:end;--pb:18px}.full .ar-hero .hcopy{padding-bottom:0}}
+@media (max-width:760px){.full .hero2.fx-hero{grid-template-rows:auto}.mv>.fopen .head{align-items:flex-start}
+.full .hub-stats li:nth-child(n+3){border-top:1px solid rgba(255,255,255,.12)}.full .hub-stats{grid-template-columns:1fr 1fr}.full .hub-stats li:nth-child(odd){padding-left:0;border-left:0}.full .hub-stats li{padding:14px 14px 16px}}
+@media (max-width:600px){.full .hero2:is(.ar-hero,.fx-hero,.rl-hero,.ai-hero,.hub-hd,.hm-hero,.nf){padding-top:calc(var(--hdr) + 20px)}.full .hero2:is(.ar-hero,.ai-hero,.hub-hd,.fx-hero,.rl-hero,.hm-hero,.nf) :is(h1,.hx){font-size:clamp(34px,10.6vw,40px)}.js.full .ar-hero .ctas{display:none} /* the ranking starts one swipe down */
+.full .ai-kpis{margin-inline:calc(-1*var(--gutter))}.fopen{padding-top:calc(var(--hdr) + 20px);padding-bottom:var(--sp5)}.fopen:not(.hero2)>h1{font-size:clamp(32px,9.6vw,40px)}}
+@media (prefers-reduced-motion:reduce){.full.hlive .top,.full.hlive .gbar,.full .ar-t thead th{transition:none}}
+@media print{.fopen,.fhero{color:#000;background:none}.full .top,.full.hfix .top,.full .gbar{position:static;transform:none}}

@@ -28,6 +28,27 @@
   });
   $$('#menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
 
+  // ---------- header over a page opening (html.full) ----------
+  // It scrolls away with the picture; past it, only the industry bar stays and the header slides back in on the way up.
+  // It never hides while it is in use (menu or search open, or keyboard focus inside). Styles: full.css.
+  const root = document.documentElement;
+  if (top && root.classList.contains('full')) {
+    let last = scrollY, turn = scrollY, hold = false, holdT = 0;
+    const back = on => root.classList.toggle('hback', on), fixed = () => root.classList.contains('hfix');
+    const busy = () => top.classList.contains('open') || (hs && !hs.hidden) || !!top.querySelector(':focus-visible');
+    const track = () => { const y = Math.max(0, Math.min(scrollY, root.scrollHeight - innerHeight)); // ignore the bounce past either end
+      if (y === 0) { root.classList.remove('hfix', 'hlive', 'hback'); last = turn = 0; return; }
+      if (!fixed() && y > top.offsetHeight) { root.classList.add('hfix'); if (busy()) back(true); void top.offsetWidth; root.classList.add('hlive'); }
+      if ((y > last) !== (last > turn)) turn = last; // direction changed
+      last = y;
+      if (fixed()) { if (y > turn + 6 && !busy()) back(false); else if (y < turn - 6 && !hold) back(true); }
+    };
+    addEventListener('scroll', track, { passive: true }); track();
+    top.addEventListener('focusin', () => { if (fixed()) back(true); });
+    // A link that scrolls up to a section is not a request for the menu.
+    document.addEventListener('click', e => { if (!e.target.closest('a[href^="#"]')) return; hold = true; clearTimeout(holdT); holdT = setTimeout(() => { hold = false; turn = last; }, 1000); });
+  }
+
   // ---------- search ----------
   const KIND = { p: 'People', f: 'Films', c: 'Studios', y: 'Years', x: 'Full catalogue' }, ORDER = ['p', 'f', 'c', 'y'];
   const norm = s => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9஀-௿]+/g, ' ').trim();
@@ -468,12 +489,12 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
     gind.addEventListener('change', () => { store.set(gind.value); location.href = hub(gind.value); });
     return;
   }
-  const IND = window.SACIind, has = bar.dataset.has.split(' '), label = bar.dataset.label, scope = document.querySelector('.ind-scope'), empty = document.querySelector('.ind-empty');
+  const IND = window.SACIind, has = bar.dataset.has.split(' '), label = bar.dataset.label, scope = document.querySelector('.ind-scope:not(.ind-top)'), topScope = document.querySelector('.ind-top'), empty = document.querySelector('.ind-empty');
   const apply = (sel, push) => {
     if (!names[sel]) sel = bar.dataset.def;
     gind.value = sel; IND.css(sel); syncLinks(sel);
     const ok = sel === 'all' || has.includes(sel), note = bar.querySelector('.indf-note');
-    scope.hidden = !ok; empty.hidden = ok;
+    scope.hidden = !ok; empty.hidden = ok; if (topScope) topScope.hidden = !ok; // .ind-top: a full-screen hero above the bar
     note.classList.toggle('sr', sel !== 'all'); // the selector already shows the pick; the line is for screen readers
     note.textContent = sel === 'all' && has.length === 1 ? `All India: only ${names[has[0]]} cinema has researched ${label} so far, so this shows ${names[has[0]]} cinema. Other industries will join as their verdicts and box office are researched.` : sel !== 'all' && ok ? `Showing ${names[sel]} cinema.` : '';
     if (!ok) {

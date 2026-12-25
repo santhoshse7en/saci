@@ -19,8 +19,8 @@
 .st-fa:hover .st-strip img,.st-fa:focus-visible .st-strip img{filter:none}
 
 /* logos read better on a wide plate than in a circle */
-.st-hero~.si-ind .av{width:52px;height:36px;border-radius:var(--r1)}.st-hero~.si-ind .av-lg{grid-template:100%/100%}.st-hero~.si-ind .av-lg img{width:84%;height:80%;margin:auto}
-.st-hero~.si-ind .st-t .ar-n .av,.st-hero~.si-ind .st-t .ar-t2 .ar-n .av{width:64px;height:44px}.st-hero~.si-ind .st-t .ar-t1 .ar-n .av{width:92px;height:62px}.st-hero~.si-ind .st-t.flat .ar-n .av,.st-hero~.si-ind .st-t.flat .ar-t1 .ar-n .av,.st-hero~.si-ind .st-t.flat .ar-t2 .ar-n .av{width:52px;height:36px}
+body:has(.st-hero) .si-ind .av{width:52px;height:36px;border-radius:var(--r1)}body:has(.st-hero) .si-ind .av-lg{grid-template:100%/100%}body:has(.st-hero) .si-ind .av-lg img{width:84%;height:80%;margin:auto}
+body:has(.st-hero) .si-ind .st-t .ar-n .av,body:has(.st-hero) .si-ind .st-t .ar-t2 .ar-n .av{width:64px;height:44px}body:has(.st-hero) .si-ind .st-t .ar-t1 .ar-n .av{width:92px;height:62px}body:has(.st-hero) .si-ind .st-t.flat .ar-n .av,body:has(.st-hero) .si-ind .st-t.flat .ar-t1 .ar-n .av,body:has(.st-hero) .si-ind .st-t.flat .ar-t2 .ar-n .av{width:52px;height:36px}
 
 /* made alone (gold) or with other studios (outline) */
 .st-how{min-width:132px}.st-how>span:last-child,.st-mv>span:last-child{display:block;font-size:13px;line-height:1.35;color:var(--muted)}
@@ -51,5 +51,9 @@
 .st-cast{grid-template:auto auto auto/1fr 1fr;gap:0 8px}.st-f1{grid-area:1/1/2/-1;margin-bottom:8px}.st-f2,.st-f3{grid-row:2/4}.st-f2{grid-column:1}.st-f3{grid-column:2}
 .st-f1 .st-fa{display:grid;grid-template-columns:1fr 1fr}.st-f1 .st-lg{height:auto;min-height:128px}.st-f1 .st-strip{grid-column:1/-1}.st-f1 .st-strip img{aspect-ratio:16/10;object-position:50% 25%}
 .st-lg{height:78px;padding:12px 12px 12px 36px}.st-ft{padding:10px}.st-f2 .st-strip,.st-f3 .st-strip{display:none}
-.st-hero~.si-ind .st-t .ar-n .av,.st-hero~.si-ind .st-t .ar-t2 .ar-n .av{width:52px;height:36px}.st-hero~.si-ind .st-t .ar-t1 .ar-n .av{width:66px;height:46px}
+body:has(.st-hero) .si-ind .st-t .ar-n .av,body:has(.st-hero) .si-ind .st-t .ar-t2 .ar-n .av{width:52px;height:36px}body:has(.st-hero) .si-ind .st-t .ar-t1 .ar-n .av{width:66px;height:46px}
 .st-ml li{grid-template-columns:minmax(0,1fr);gap:6px;padding:12px 0}}
+
+/* between the stacked list (900px and down) and a full-width table: tighter, so the row buttons stay on screen */
+@media (min-width:901px) and (max-width:1100px){.st-t td,.st-t th{padding-inline:5px}.st-t .st-how{min-width:104px}
+body:has(.st-hero) .si-ind .st-t .ar-n .av,body:has(.st-hero) .si-ind .st-t .ar-t2 .ar-n .av{width:52px;height:36px}body:has(.st-hero) .si-ind .st-t .ar-t1 .ar-n .av{width:66px;height:46px}}

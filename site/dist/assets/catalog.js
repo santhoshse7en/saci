@@ -34,7 +34,7 @@
   const cache = new Map(), json = u => cache.get(u) ?? cache.set(u, fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).get(u);
   const record = (kind, id) => fetch(`/data/cat/r/${kind}/${id}.json`).then(r => { if (r.status === 404) return null; if (!r.ok) throw new Error(r.status); return r.json(); });
   const setMeta = (title, desc) => { document.title = `${title} | SACI`; document.querySelector('meta[name=description]')?.setAttribute('content', desc); };
-  const fail = msg => { root.innerHTML = `<div class="head nf"><div><h1>Not in the catalogue</h1><p class="muted">${esc(msg)}</p><p class="quick"><a href="/cinema/browse">Browse the catalogue</a><a href="/industries/allindia">Industries</a></p></div></div>`; };
+  const fail = msg => { root.innerHTML = `<div class="fopen"><div class="head nf"><div><h1>Not in the catalogue</h1><p class="muted">${esc(msg)}</p><p class="quick"><a href="/cinema/browse">Browse the catalogue</a><a href="/industries/allindia">Industries</a></p></div></div></div>`; };
   const avatar = (p, n, round = true) => p ? `<img src="${esc(img(p, 'w185'))}" alt="" width="56" height="56" loading="lazy" decoding="async"${round ? '' : ' class="sq"'}>` : `<span class="tm-av${round ? '' : ' sq'}" aria-hidden="true">${initials(n)}</span>`;
   const reel = films => `<ol class="pf-reel">${films.map(f => `<li><a href="${href.film(f.id, f.saci, f.t)}">${f.po ? `<img src="${esc(img(f.po, 'w185'))}" alt="" width="104" height="156" loading="lazy" decoding="async">` : '<span class="pf-np" aria-hidden="true"></span>'}<span class="pf-rt">${esc(f.t)}</span><span class="pf-ry">${f.y ?? 'Undated'}</span></a></li>`).join('')}</ol>`;
   const sec = (id, eyebrow, h, body, sub = '') => body ? `<section class="pf-sec" id="${id}" aria-labelledby="${id}-h"><div class="pf-hd"><div><p class="eyebrow">${eyebrow}</p><h2 id="${id}-h">${h}</h2></div>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${body}</section>` : '';
@@ -153,11 +153,11 @@ ${actions.length ? `<p class="pf-act">${actions.map(([l, h], i) => `<a class="bt
     const roles = [...new Set([dept, ...tabs.slice(1).map(t => t[1])].filter(Boolean).map(r => ROLE[r] ?? r))].slice(0, 4);
     const first = p.credits.filter(c => c.y).sort((a, b) => (a.d ?? `${a.y}`).localeCompare(b.d ?? `${b.y}`))[0];
     const portrait = p.pr ? `<img class="pf-por" src="${esc(img(p.pr, 'w185'))}" srcset="${esc(img(p.pr, 'w185'))} 185w, ${esc(img(p.pr, 'h632'))} 421w" sizes="(max-width:640px) 104px, 232px" alt="${esc(p.n)}" width="184" height="276" fetchpriority="high">` : '<span class="pf-por pf-np" aria-hidden="true"></span>';
-    root.innerHTML = `${crumbs(psec, p.n)}
+    root.innerHTML = `<div class="fopen">${crumbs(psec, p.n)}
 ${hero({ cls: dept === 'Acting' ? ' pf-k-actor' : dept === 'Directing' ? ' pf-dir' : '', media: portrait, name: p.n, roles,
   meta: [['First credit', first ? `<a href="${href.film(first.id, first.saci, first.t)}">${esc(first.t)}</a><small>${first.y}</small>` : null], ['Career span', spanHtml(span)], ['Indian film credits', num(p.credits.length)], ...followers(p.fl, p.flx)],
   actions: [['Filmography', '#credits']],
-  refs: [['Wikidata', x.wikidata && `https://www.wikidata.org/wiki/${x.wikidata}`], ['IMDb', x.imdb && `https://www.imdb.com/name/${x.imdb}/`], ['TMDB', `https://www.themoviedb.org/person/${p.id}`], ['Instagram', x.instagram && `https://www.instagram.com/${x.instagram}/`], ['X', x.twitter && `https://x.com/${x.twitter}`], ['Facebook', x.facebook && `https://www.facebook.com/${x.facebook}`], ['YouTube', x.youtube && `https://www.youtube.com/${x.youtube}`], ['Website', /^https?:\/\//.test(p.hp ?? '') && p.hp]] })}
+  refs: [['Wikidata', x.wikidata && `https://www.wikidata.org/wiki/${x.wikidata}`], ['IMDb', x.imdb && `https://www.imdb.com/name/${x.imdb}/`], ['TMDB', `https://www.themoviedb.org/person/${p.id}`], ['Instagram', x.instagram && `https://www.instagram.com/${x.instagram}/`], ['X', x.twitter && `https://x.com/${x.twitter}`], ['Facebook', x.facebook && `https://www.facebook.com/${x.facebook}`], ['YouTube', x.youtube && `https://www.youtube.com/${x.youtube}`], ['Website', /^https?:\/\//.test(p.hp ?? '') && p.hp]] })}</div>
 ${stats([[num(p.credits.length), 'Indian film credits'], acting.length && [num(acting.length), 'Acting'], directing.length && [num(directing.length), 'Directing'], crewOnly.length && [num(crewOnly.length), 'Other crew'], [inds.length, inds.length === 1 ? 'Industry' : 'Industries', indLinks(inds)], span && [span[1] - span[0] + 1, 'Years active', `${span[0]}–${span[1]}`]])}
 ${sec('about', 'Profile', 'About', about(p.bio, facts), 'Biography and personal details from TMDB.')}
 ${sec('beyond', 'Beyond the screen', 'Life and work beyond the box office', beyond(p.by), 'Sourced facts, separate from SACI RANK.')}
@@ -177,12 +177,12 @@ ${sec('credits', 'Credits', 'Filmography', filmo(rows, tabs), 'Indian films cred
     const known = (c.known ?? []).map(fid => c.films.find(f => f.id === fid)).filter(Boolean);
     const posters = (known.length ? known : c.films).filter(f => f.po).slice(0, 8);
     const logo = c.lg ? `<span class="pf-por co-logo co-img"><img src="${esc(img(c.lg, 'w300'))}" alt="${esc(c.n)} logo" width="152" height="152" decoding="async"></span>` : `<span class="pf-por co-logo" aria-hidden="true">${initials(c.n)}</span>`;
-    root.innerHTML = `${crumbs('studios', c.n)}
+    root.innerHTML = `<div class="fopen">${crumbs('studios', c.n)}
 ${hero({ cls: ' pf-co', media: logo, name: c.n, roles: ['Studio'],
   bg: posters.length ? `<div class="co-bd" aria-hidden="true">${posters.map(f => `<img src="${esc(img(f.po, 'w185'))}" alt="" decoding="async">`).join('')}</div>` : '',
   meta: [['Active since', span ? `<span title="Year of the first film on record; the founding year is not in our sources">${span[0]}</span>` : null], ['Portfolio period', spanHtml(span)], ['Indian films', num(c.films.length)], ...followers(c.fl, c.flx)],
   actions: [['Filmography', '#credits']],
-  refs: [['TMDB', `https://www.themoviedb.org/company/${c.id}`], ['Website', /^https?:\/\//.test(c.hp ?? '') && c.hp]] })}
+  refs: [['TMDB', `https://www.themoviedb.org/company/${c.id}`], ['Website', /^https?:\/\//.test(c.hp ?? '') && c.hp]] })}</div>
 ${stats([[num(c.films.length), 'Indian films'], [inds.length, inds.length === 1 ? 'Industry' : 'Industries', indLinks(inds)], span && [span[1] - span[0] + 1, 'Years active', `${span[0]}–${span[1]}`]])}
 ${sec('about', 'Profile', 'About', about(c.desc, [['Headquarters', c.hq], ['Country', countryName(c.cc)], ['Parent company', c.parent]]), 'Company details from TMDB.')}
 ${sec('known', 'Highlights', 'Known for', known.length ? reel(known) : '', 'Its most-viewed Indian films on TMDB.')}

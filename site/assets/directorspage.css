@@ -49,4 +49,3 @@
 .dr-ax{grid-template-columns:minmax(0,1fr)}.dr-ax>span{display:none}
 .dr-lanes li{grid-template-columns:minmax(0,1fr) auto;gap:var(--sp1) var(--sp3);padding:12px 0}.dr-lane{grid-column:1/-1;grid-row:2;min-height:36px}.dr-fig{text-align:right;max-width:46vw}.dr-fig b{font-size:15.5px}}
 @media (max-width:600px){.dr-hero .ar-stats{gap:var(--sp3) var(--sp4)}}
-.ind-empty .btn-quiet,.ind-empty .btn-quiet:hover{color:var(--fg)}
