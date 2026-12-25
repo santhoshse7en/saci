@@ -59,7 +59,8 @@ jobs:
         run: |
           node .github/pages-base.mjs \
             site/dist \
-            "/${{ github.event.repository.name }}"
+            "/${{ github.event.repository.name }}" \
+            "https://${{ github.repository_owner }}.github.io"
 
       - name: Verify deployment output
         run: |

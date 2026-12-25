@@ -1,13 +1,17 @@
 // Test deploy only: GitHub Pages serves this repo under /<repo>/, but the site's paths start at the domain root.
 // Prefix every root-relative path that points at a top-level entry of the site with the base, in a copy made
-// by the workflow (the committed site/dist is never changed). Usage: node .github/pages-base.mjs site/dist /saci
+// by the workflow (the committed site/dist is never changed). With a third argument, the site's own address in
+// canonical links, share images, structured data, sitemap.xml and robots.txt becomes that origin plus the base.
+// Usage: node .github/pages-base.mjs site/dist /saci https://<owner>.github.io
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-const [dir, base] = process.argv.slice(2);
-if (!dir || !/^\/[\w.-]+$/.test(base ?? '')) { console.error('usage: pages-base.mjs <dir> /<base>'); process.exit(1); }
+const [dir, base, origin] = process.argv.slice(2);
+if (!dir || !/^\/[\w.-]+$/.test(base ?? '')) { console.error('usage: pages-base.mjs <dir> /<base> [https://<host>]'); process.exit(1); }
+if (origin && !/^https:\/\/[\w.-]+$/.test(origin)) { console.error('pages-base: the origin must look like https://<host>'); process.exit(1); }
+const BUILT = 'https://kollywood-analysis.pages.dev'; // default SITE_URL of the build (pipeline/12_site.mjs in the source repo)
 
 // Top-level names: folders and files, with .html dropped (/compare serves compare.html).
 const names = fs.readdirSync(dir).map(n => n.replace(/\.html$/, '')).filter(n => n && n !== '404')
@@ -18,18 +22,20 @@ const home = /\b(href|action)="\/"/g;
 // The Films page adds the base to the film paths in its list itself (site/assets/filmspage.js), so that file stays as built.
 const skip = new Set([path.join(dir, 'data/cat/lists/archive.json')]);
 
-let files = 0, hits = 0;
+let files = 0, hits = 0, urls = 0;
 const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) {
   const p = path.join(d, e.name);
   if (e.isDirectory()) { walk(p); continue; }
   if (!/\.(html|css|js|json|xml|webmanifest|txt)$/.test(e.name) || skip.has(p)) continue;
   const src = fs.readFileSync(p, 'utf8');
   let n = 0;
-  const out = src.replace(re, (_, q, name) => { n++; return `${q}${base}/${name}`; }).replace(home, (_, a) => { n++; return `${a}="${base}/"`; });
+  const out = src.replace(re, (_, q, name) => { n++; return `${q}${base}/${name}`; }).replace(home, (_, a) => { n++; return `${a}="${base}/"`; })
+    .replaceAll(BUILT, s => { if (!origin) return s; n++; urls++; return origin + base; });
   if (n) { fs.writeFileSync(p, out); files++; hits += n; }
 } };
 walk(dir);
-console.log(`pages-base: ${hits} paths in ${files} files prefixed with ${base}`);
+console.log(`pages-base: ${hits - urls} paths in ${files} files prefixed with ${base}`);
+if (origin) console.log(`pages-base: ${urls} addresses changed from ${BUILT} to ${origin}${base}`);
 
 // Catalogue records without a pre-rendered page (functions/ on Cloudflare): see pages-catalogue.js.
 const here = path.dirname(fileURLToPath(import.meta.url)), lib = path.join(here, '../pipeline/lib'), assets = path.join(dir, 'assets');
