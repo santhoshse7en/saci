@@ -450,6 +450,8 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
     },
     addEventListener: (t, fn) => gw.addEventListener(t, fn),
   };
+  const edges = () => { const max = gw.scrollWidth - gw.clientWidth; gw.classList.toggle('more-l', gw.scrollLeft > 4); gw.classList.toggle('more-r', gw.scrollLeft < max - 4); }; // fade the side that hides more industries
+  gw.addEventListener('scroll', edges, { passive: true }); addEventListener('resize', edges); edges();
   gw.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b || b.dataset.v === gind.value) return; gind.value = b.dataset.v; gw.dispatchEvent(new Event('change')); });
   gw.addEventListener('keydown', e => { // arrow keys move along the row
     const i = btns.indexOf(document.activeElement); if (i < 0) return;
