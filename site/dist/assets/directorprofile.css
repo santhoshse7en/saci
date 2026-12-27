@@ -4,8 +4,6 @@
 
 /* hero */
 .dp-hero{position:relative;isolation:isolate;overflow:hidden}
-.dp-bd{position:absolute;inset:0 0 0 auto;z-index:-1;width:58%;display:flex;opacity:.13;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%);pointer-events:none}
-.dp-bd img{flex:1 1 0;min-width:0;height:100%;object-fit:cover;filter:saturate(.6)}
 .dp-mono{display:grid;place-items:center;font:600 44px/1 var(--serif);color:var(--gold)}
 .dp-hero .pf-id{align-self:center;min-width:0}
 .dp-type{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
@@ -17,8 +15,6 @@
 .dp-meta{display:flex;flex-wrap:wrap;gap:var(--sp3) var(--sp6);margin:var(--sp4) 0 0}
 .dp-meta dt{font-size:12.5px;color:var(--muted)}
 .dp-meta dd{margin:2px 0 0;font-weight:600;font-variant-numeric:tabular-nums;color:var(--fg)}
-.dp-social{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:var(--sp3);font-size:13.5px;color:var(--muted)}
-.dp-social>span{display:inline-flex;flex-wrap:wrap;gap:0 6px;align-items:center}.dp-social b{color:var(--fg2);font-weight:600}.dp-social small{margin-left:6px;font-weight:500;color:var(--muted)}
 .dp-ov .pf-stats dd small{line-height:1.4;margin-top:6px}
 
 /* journey */
@@ -104,8 +100,6 @@
   .dp-hero .dp-marks{grid-area:meta;margin-top:var(--sp2)}
   .dp-hero.pf-hero{grid-template-areas:"por name" "por roles" "lede lede" "meta meta" "facts facts" "rank rank" "act act" "ext ext"}
   .dp-hero .dp-meta{grid-area:facts;display:grid;grid-template-columns:1fr 1fr;gap:var(--sp3);margin-top:var(--sp2)}
-  .dp-hero .dp-social{grid-area:ext}
-  .dp-bd{display:none}
   #filmography .pf-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#filmography .pf-bar .pf-q,#filmography .pf-bar .pf-cnt{grid-column:1/-1}#filmography .pf-bar select{width:100%;min-width:0;max-width:none}#filmography .pf-bar select:disabled{display:none}
   #filmography td.dp-x{display:none}
   .dp-mile{display:flex;overflow-x:auto;gap:var(--sp4);padding:6px 0 var(--sp3);scroll-snap-type:x proximity}.dp-mile>li{flex:0 0 140px;scroll-snap-align:start}

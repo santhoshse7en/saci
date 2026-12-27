@@ -2,7 +2,6 @@
    Role colours say what the company did; verdict colours (g-) stay for results. */
 .sp-production{--k:var(--gold2)}.sp-distribution{--k:var(--src)}
 .sp-both{--k:var(--gold2);background:repeating-linear-gradient(135deg,var(--gold2) 0 4px,var(--src) 4px 8px)!important}
-.sp-hero .co-bd{display:flex;inset:0 0 0 auto;width:58%;opacity:.15}
 .sp-hero .pf-id h1{overflow-wrap:anywhere}
 
 /* role ledger */
@@ -46,7 +45,6 @@
 .dp-key .sp-production,.dp-key .sp-distribution{background:var(--k)}
 
 @media (max-width:640px){
-  .sp-hero .co-bd{display:none}
   .sp-led thead{display:none}.sp-led,.sp-led tbody,.sp-led tr{display:block}
   .sp-led tr{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp3);padding:var(--sp4) 0;border-top:1px solid var(--line)}
   .sp-led th[scope=row]{grid-column:1/-1;padding:0;border:0;font-size:17px}

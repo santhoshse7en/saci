@@ -120,7 +120,7 @@
   };
   const ottRow = (title, note, list) => `<div class="mv-wg"><p class="mv-wh">${title}${note ? ` <span>${note}</span>` : ''}</p><ul aria-label="${title}">${list.map(o => `<li><span class="mv-wl" aria-hidden="true">${esc((o.n.match(/[\p{L}\p{N}]/u)?.[0] ?? '?').toUpperCase())}${OTT_LOGO[o.k] ? `<img src="https://image.tmdb.org/t/p/w92/${OTT_LOGO[o.k]}.png" alt="" width="40" height="40" loading="lazy" decoding="async">` : ''}</span><span class="mv-wn">${esc(o.n)}${o.note ? `<small>${esc(o.note)}</small>` : ''}</span></li>`).join('')}</ul></div>`;
   // Trailer (YouTube via TMDB) and India watch options (JustWatch via TMDB; JustWatch must be credited where shown).
-  // Shown in the film hero: a click-to-load player (thumbnail first, youtube-nocookie iframe only after a click; app.js),
+  // Shown right after the opening, as the page's centrepiece: a click-to-load player (thumbnail first, youtube-nocookie iframe only after a click; app.js),
   // with the YouTube link kept as the fallback for restricted embeds, then where to watch: one logo and name per service.
   const watch = m => {
     if (!m || !(m.tr || m.wl || m.s?.length || m.r?.length || m.b?.length)) return '';
@@ -129,7 +129,7 @@
     const rows = [['Stream', 'with a subscription', s], ...(same ? [['Rent or buy', 'pay per film', r]] : [['Rent', 'pay per film', r], ['Buy', 'pay once, keep', b]])].filter(([, , l]) => l.length);
     const player = k ? `<div class="yt" data-yt="${k}" data-yt-t="${esc(m.tn || 'Trailer')}"><button type="button" class="yt-btn" aria-label="Play trailer${m.tn ? `: ${esc(m.tn)}` : ''}"><img src="https://i.ytimg.com/vi/${k}/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async"><span class="yt-play" aria-hidden="true"></span></button></div><p class="yt-cap small muted">${m.tn ? `${esc(m.tn)} · ` : ''}<a href="https://www.youtube.com/watch?v=${k}" rel="nofollow noopener">Trailer on YouTube ↗</a></p>` : '';
     const wo = `<div class="mv-wo"><p class="eyebrow">Where to watch in India</p>${rows.length ? rows.map(x => ottRow(...x)).join('') : '<p class="mv-wr muted">Not listed for streaming, rent or purchase in India.</p>'}${m.wl ? `<a class="btn btn-line mv-wb" href="${esc(m.wl)}" rel="nofollow noopener">Open watch links on TMDB ↗</a>` : ''}<p class="small muted">Availability can change. Data from <a href="https://www.justwatch.com/in" rel="nofollow noopener">JustWatch</a>.</p></div>`;
-    return `<aside class="mv-tw" aria-label="Trailer and where to watch">${player}${wo}</aside>`;
+    return `<aside class="mv-tw${k ? '' : ' mv-nt'}" id="trailer" aria-label="Trailer and where to watch">${player ? `<div class="mv-pl">${player}</div>` : ''}${wo}</aside>`;
   };
   // Film universe line under the key credits: the member films in order, the current one unlinked.
   const universe = u => !u?.films?.length ? '' : `<p class="mv-cr mv-uni">Part of the ${esc(u.n)}${u.short ? ` (${esc(u.short)})` : ''}: ${u.films.map(f => { const t = esc(f.n), y = f.y ? ` (${f.y})` : ''; return (f.href ? `<a href="${esc(f.href)}">${t}</a>` : `<b aria-current="page">${t}</b>`) + y; }).join(' · ')}${u.label ? `<br><span class="muted small">${esc(u.label)}</span>` : ''}</p>`;
@@ -151,10 +151,19 @@
       lists: [m.listsHtml ?? '', m.listsSub],
     };
     const tw = watch(m.md);
-    const head = `${m.backdrop ? `<div class="tm-bd" aria-hidden="true"><img src="${esc(m.backdrop)}" alt="" width="1280" height="720"${/\/w1280\//.test(m.backdrop) ? ` srcset="${esc(m.backdrop.replace('/w1280/', '/w780/'))} 780w, ${esc(m.backdrop)} 1280w" sizes="100vw"` : ''} decoding="async"></div>` : ''}${m.crumbsHtml ?? ''}
-<div class="head${tw ? ' mv-hw' : ''}">${m.poster ? `<img class="poster" src="${esc(m.poster)}" alt="Poster of ${esc(m.t)}" width="160" height="240" decoding="async" fetchpriority="high">` : `<span class="poster ph" aria-hidden="true">${esc(String(m.t).match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? '?')}</span>`}<div><h1>${esc(m.t)}${m.y ? ` <span class="muted">(${m.y})</span>` : ''}</h1>
-${m.ot && m.ot !== m.t ? `<p class="orig"${m.otLang ? ` lang="${esc(m.otLang)}"` : ''}>${esc(m.ot)}</p>` : ''}${m.aka?.length ? `<p class="muted small">Also known as ${m.aka.map(esc).join(', ')}</p>` : ''}${m.facts?.length ? `<p class="muted">${esc(m.facts.join(' · '))}</p>` : ''}${(m.credits ?? []).some(([, l]) => l?.length) ? `<p class="mv-cr">${m.credits.filter(([, l]) => l?.length).map(([k, l]) => `${k} ${l.map(c => c.href ? `<a href="${esc(c.href)}">${esc(c.n)}</a>` : esc(c.n)).join(', ')}`).join(' · ')}</p>` : ''}${universe(m.uni)}${m.chipsHtml ?? ''}${m.refsHtml ?? ''}</div>${tw}</div>`;
-    return `<div class="mv"><div class="fopen">${head}</div>${SECTIONS.map(([id, e, h]) => { const [b, sub] = Array.isArray(parts[id]) ? parts[id] : [parts[id]]; return sec(id, e, h, b, sub) + (id === FUN_AFTER ? funFacts(m.fun) : id === GOING_AFTER && m.goingHtml ? sec(...GOING, m.goingHtml) : ''); }).join('')}
+    // Opening shot (cinema.css): the still, then the title in its own script over the SACI title, with the key figures at the side.
+    const grade = m.backdrop ?? m.poster, tiny = grade ? esc(grade.replace('/w1280/', '/w300/')) : '';
+    const longest = t => Math.max(4, ...String(t).split(/[\s-]+/).map(w => [...w].length));
+    const own = m.ot && m.ot !== m.t ? m.ot : '', script = /[^\u0000-\u024f\u1e00-\u1eff\u2000-\u206f]/.test(own);
+    const pic = m.backdrop ? `<div class="tm-bd" aria-hidden="true"><img src="${esc(m.backdrop)}" alt="" width="1280" height="720"${/\/w1280\//.test(m.backdrop) ? ` srcset="${esc(m.backdrop.replace('/w1280/', '/w780/'))} 780w, ${esc(m.backdrop)} 1280w" sizes="100vw"` : ''} decoding="async"></div>` : '';
+    const vd = m.verdict, vLabel = vd?.label && vd.status !== 'unavailable' ? vd.label : '', gross = m.box?.['Worldwide gross'];
+    const key = gross || vLabel ? `<dl class="mv-key">${gross ? `<div class="mv-kg"><dt>Worldwide gross</dt><dd>${gross}</dd></div>` : ''}${vLabel ? `<div><dt>Verdict</dt><dd>${esc(vLabel)} <small>${(VSTAT[vd.status] ?? VSTAT.unavailable)[0]}</small></dd></div>` : ''}</dl>` : '';
+    const go = `<p class="mv-go">${tw.includes('data-yt') ? '<a class="btn btn-gold" href="#trailer">Watch the trailer</a>' : ''}<a class="btn btn-line" href="#boxoffice">Box office</a></p>`;
+    const head = `${tiny ? `<div class="cs-grade" aria-hidden="true"><i style="background-image:url('${tiny}')"></i></div>` : ''}<div class="fopen cs mv-op${m.backdrop ? '' : ' mv-nb'}">${pic}<div class="head"><div class="mv-id" style="--w:${longest(m.t)};--c:${[...String(m.t)].length};--o:${own ? [...own].length : 0}">${m.crumbsHtml ?? ''}
+${own ? `<p class="orig${script ? ' mv-sc' : ''}"${m.otLang ? ` lang="${esc(m.otLang)}"` : ''}>${esc(own)}</p>` : ''}<h1>${esc(m.t)}${m.y ? ` <span class="muted">(${m.y})</span>` : ''}</h1>
+${(m.credits ?? []).some(([, l]) => l?.length) ? `<p class="mv-cr">${m.credits.filter(([, l]) => l?.length).map(([k, l]) => `${k} ${l.map(c => c.href ? `<a href="${esc(c.href)}">${esc(c.n)}</a>` : esc(c.n)).join(', ')}`).join(' · ')}</p>` : ''}${m.facts?.length ? `<p class="muted mv-ft">${esc(m.facts.join(' · '))}</p>` : ''}${m.aka?.length ? `<p class="muted small">Also known as ${m.aka.map(esc).join(', ')}</p>` : ''}${universe(m.uni)}${go}${m.chipsHtml ?? ''}${m.refsHtml ?? ''}</div>
+<div class="mv-side">${m.poster ? `<img class="poster" src="${esc(m.poster)}" alt="Poster of ${esc(m.t)}" width="160" height="240" decoding="async" fetchpriority="high">` : `<span class="poster ph" aria-hidden="true">${esc(String(m.t).match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? '?')}</span>`}${key}</div></div></div>`;
+    return `<div class="mv">${head}${tw}${SECTIONS.map(([id, e, h]) => { const [b, sub] = Array.isArray(parts[id]) ? parts[id] : [parts[id]]; return sec(id, e, h, b, sub) + (id === FUN_AFTER ? funFacts(m.fun) : id === GOING_AFTER && m.goingHtml ? sec(...GOING, m.goingHtml) : ''); }).join('')}
 <p class="small muted mv-src">Photos, posters, synopses and credits from ${TMDB}. They describe the film and never change verdicts, box office or scores.</p></div>`;
   };
   g.SACIMovie = { SECTIONS, GOING, BOX, DETAILS, CREW, render, esc, lang, country };

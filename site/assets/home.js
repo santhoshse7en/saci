@@ -1,27 +1,71 @@
-// Home: the year chart's readout and the industry explorer. Every bar is a link and every industry has its own page, so
-// nothing here is the only way to reach a figure; without JavaScript all industry panels are shown.
+// Home: the poster shelf and the year chart's readout. Every film on both is a link, so nothing here is the only way to
+// reach a figure; without JavaScript the shelf is a plain row of posters.
 (() => {
-  const chart = document.querySelector('.hm-yc');
-  if (chart) {
-    const read = chart.querySelector('.hm-read'), box = chart.querySelector('.hm-scroll');
-    const show = a => { read.firstElementChild.textContent = a.dataset.y; read.lastElementChild.textContent = a.dataset.t;
-      chart.querySelector('li.on')?.classList.remove('on'); a.parentElement.classList.add('on'); };
-    for (const ev of ['pointerover', 'focusin']) chart.addEventListener(ev, e => { const a = e.target.closest('a[data-y]'); if (a) show(a); });
-    // On touch the first tap on a bar reads it, a second tap on the same bar opens the film.
-    let touch = false, held = null;
-    chart.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; held = touch ? chart.querySelector('li.on a') : null; }, true);
-    chart.addEventListener('click', e => { const a = e.target.closest('a[data-y]'); if (a && touch && a !== held) { e.preventDefault(); show(a); } });
-    // One tab stop for the whole chart: arrow keys, Home and End move between years. Without JS every bar is a tab stop.
-    const bars = [...chart.querySelectorAll('a[data-y]')], stop = a => bars.forEach(b => { b.tabIndex = b === a ? 0 : -1; });
-    stop(bars.at(-1));
-    chart.addEventListener('focusin', e => { const a = e.target.closest('a[data-y]'); if (a) stop(a); });
-    chart.addEventListener('keydown', e => { const i = bars.indexOf(e.target), j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: bars.length - 1 }[e.key]; if (i < 0 || j === undefined) return; e.preventDefault(); bars[Math.max(0, Math.min(bars.length - 1, j))].focus(); });
-    box.scrollLeft = box.scrollWidth; // narrow screens start at the latest years
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const shelf = document.querySelector('.hm-shelf');
+  if (shelf) {
+    const stage = shelf.firstElementChild, tapes = [...stage.children], N = tapes.length, img = tapes.map(t => t.querySelector('img'));
+    const hero = shelf.closest('.hm-hero'), cap = hero.querySelector('.hm-now a'), say = hero.querySelector('.sr[aria-live]'), glow = hero.querySelector('.hm-glow');
+    const prev = hero.querySelector('.hm-prev'), next = hero.querySelector('.hm-next-y');
+    const start = Math.max(0, tapes.findIndex(t => 'open' in t.dataset)), lift = tapes.map(() => 0);
+    let H, ws, d, gap, W, T = start, s = still ? start : Math.max(0, start - 4), active = -1, hover = -1, tx = 0, ty = 0, mx = null, my = 0, raf = 0, prevT = 0, drag = null, moved = false;
+    const clamp = v => Math.max(0, Math.min(N - 1, v)), ease = x => x * x * (3 - 2 * x);
+    // Spine width, cover width and gap all follow the shelf height; a spine never gets too thin to read or tap.
+    const size = () => { H = tapes[0].firstElementChild.offsetHeight; ws = Math.max(H * .17, 52); d = H * 2 / 3; gap = Math.max(H * .02, 5); W = shelf.clientWidth;
+      stage.style.setProperty('--ws', `${ws}px`); stage.style.setProperty('--d', `${d}px`); draw(); };
+    const caption = (i, dir) => { const { y, t, i: ind, v } = tapes[i].dataset, card = document.createElement('span');
+      for (const [tag, text] of [['small', `${y} · ${ind}`], ['b', t], ['strong', v]]) card.append(Object.assign(document.createElement(tag), { textContent: text }));
+      const old = [...cap.children]; cap.href = tapes[i].href;
+      if (still || !card.animate) cap.replaceChildren(card);
+      else { cap.append(card); const o = { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }; card.animate([{ transform: `translateY(${dir * 105}%)` }, { transform: 'none' }], o);
+        for (const e of old) { e.setAttribute('aria-hidden', 'true'); e.animate([{ transform: 'none' }, { transform: `translateY(${-dir * 105}%)` }], o).onfinish = () => e.remove(); } }
+      for (let k = i - 3; k <= i + 3; k++) if (img[k]) img[k].loading = 'eager'; // the next covers are ready before they turn
+      glow.style.backgroundImage = img[i] ? `url("${img[i].src}")` : 'none';
+      tapes.forEach((t2, k) => { t2.tabIndex = k === i ? 0 : -1; }); prev.disabled = i === 0; next.disabled = i === N - 1; };
+    function draw() {
+      tapes.forEach((t, i) => { const r = i - s, a = Math.abs(r), turn = a < 1 ? (r + Math.sin(Math.PI * r) / Math.PI) / 2 : Math.sign(r) * .5, x = r * (ws + gap) + (d - ws + 3 * gap) * turn, o = ease(Math.max(0, 1 - a));
+        if (Math.abs(x) > W / 2 + d) { t.style.visibility = 'hidden'; return; }
+        t.style.visibility = ''; t.style.zIndex = Math.round(100 - a * 3);
+        t.style.transform = `translate3d(${x}px,${-o * .02 * H - lift[i] * .04 * H}px,${o * .1 * H}px) rotateZ(${-2 * o}deg) rotateX(${tx * o}deg) rotateY(${(ty - 90) * o}deg)`;
+        t.firstElementChild.style.setProperty('--sh', o * .55); const cv = t.lastElementChild; cv.style.setProperty('--sh', (1 - o) * .5); cv.style.visibility = o < .004 ? 'hidden' : ''; });
+      const near = clamp(Math.round(s)); if (near !== active) { const dir = near > active ? 1 : -1; active = near; caption(near, dir); } }
+    const tick = now => { const dt = Math.min(.05, (now - prevT) / 1000 || .016); prevT = now; const e = k => still ? 1 : 1 - Math.exp(-k * dt); let busy = false;
+      s += (T - s) * e(drag ? 18 : 5.2); if (Math.abs(T - s) < 5e-4) s = T; else busy = true;
+      let gx = 0, gy = 0;
+      if (mx !== null && !still) { const r = shelf.getBoundingClientRect(), dx = mx - r.left - W / 2, dy = my - r.top - r.height / 2; if (Math.abs(dx) < .45 * d && Math.abs(dy) < H / 2) { gy = dx / (.45 * d) * 8; gx = -dy / (H / 2) * 4; } }
+      tx += (gx - tx) * e(7); ty += (gy - ty) * e(7); if (Math.abs(gx - tx) + Math.abs(gy - ty) > .02) busy = true;
+      for (let i = 0; i < N; i++) { const g = hover === i && Math.abs(i - s) > .5 ? 1 : 0; lift[i] += (g - lift[i]) * e(12); if (Math.abs(g - lift[i]) > .005) busy = true; }
+      draw(); raf = busy || drag ? requestAnimationFrame(tick) : 0; };
+    const go = () => { if (!raf) { prevT = performance.now(); raf = requestAnimationFrame(tick); } };
+    const to = (i, focus) => { T = clamp(i); go(); if (focus) { tapes.forEach((t, k) => { t.tabIndex = k === T ? 0 : -1; }); tapes[T].style.visibility = ''; tapes[T].focus({ preventScroll: true }); } };
+    const step = by => { to(Math.round(T) + by); const { y, t, v } = tapes[T].dataset; say.textContent = `${y}: ${t}, ${v}`; };
+    prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
+    shelf.addEventListener('keydown', e => { const j = { ArrowLeft: Math.round(T) - 1, ArrowRight: Math.round(T) + 1, Home: 0, End: N - 1 }[e.key]; if (j === undefined) return; e.preventDefault(); to(j, true); });
+    // The film facing out opens its page; any other film turns to face first.
+    tapes.forEach((t, i) => { t.addEventListener('click', e => { if (moved || i !== Math.round(T)) { e.preventDefault(); if (!moved) to(i); } });
+      t.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { hover = i; go(); } }); t.addEventListener('pointerleave', () => { if (hover === i) hover = -1; go(); }); });
+    shelf.addEventListener('pointerdown', e => { if (e.button) return; moved = false; drag = { x: e.clientX, T }; });
+    addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) { moved = true; shelf.classList.add('drag'); } if (moved) { T = clamp(drag.T - dx / (ws + gap)); go(); } });
+    const drop = () => { if (!drag) return; drag = null; shelf.classList.remove('drag'); T = clamp(Math.round(T)); go(); };
+    addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+    shelf.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX; my = e.clientY; go(); } }); shelf.addEventListener('pointerleave', () => { mx = null; go(); });
+    let settle; shelf.addEventListener('wheel', e => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; e.preventDefault(); T = clamp(T + e.deltaX / (ws + gap) * .5); go(); clearTimeout(settle); settle = setTimeout(() => { T = Math.round(T); go(); }, 160); }, { passive: false });
+    addEventListener('resize', size); hero.classList.add('live'); size(); go();
   }
-  const tabs = [...document.querySelectorAll('.hm-tabs [role=tab]')]; if (!tabs.length) return;
-  const pick = (t, focus) => { for (const x of tabs) { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).classList.toggle('on', on); }
-    const row = t.parentElement; if (row.scrollWidth > row.clientWidth) row.scrollTo({ left: t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    if (focus) t.focus({ preventScroll: true }); };
-  tabs.forEach((t, i) => { t.addEventListener('click', () => pick(t));
-    t.addEventListener('keydown', e => { const n = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key]; if (n === undefined) return; e.preventDefault(); pick(tabs[(n + tabs.length) % tabs.length], true); }); });
+
+  const chart = document.querySelector('.hm-yc'); if (!chart) return;
+  const read = chart.querySelector('.hm-read'), box = chart.querySelector('.hm-scroll');
+  const show = a => { read.firstElementChild.textContent = a.dataset.y; read.lastElementChild.textContent = a.dataset.t;
+    chart.querySelector('li.on')?.classList.remove('on'); a.parentElement.classList.add('on'); };
+  for (const ev of ['pointerover', 'focusin']) chart.addEventListener(ev, e => { const a = e.target.closest('a[data-y]'); if (a) show(a); });
+  // On touch the first tap on a bar reads it, a second tap on the same bar opens the film.
+  let touch = false, held = null;
+  chart.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; held = touch ? chart.querySelector('li.on a') : null; }, true);
+  chart.addEventListener('click', e => { const a = e.target.closest('a[data-y]'); if (a && touch && a !== held) { e.preventDefault(); show(a); } });
+  // One tab stop for the whole chart: arrow keys, Home and End move between years. Without JS every bar is a tab stop.
+  const bars = [...chart.querySelectorAll('a[data-y]')], stop = a => bars.forEach(b => { b.tabIndex = b === a ? 0 : -1; });
+  stop(bars.at(-1));
+  chart.addEventListener('focusin', e => { const a = e.target.closest('a[data-y]'); if (a) stop(a); });
+  chart.addEventListener('keydown', e => { const i = bars.indexOf(e.target), j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: bars.length - 1 }[e.key]; if (i < 0 || j === undefined) return; e.preventDefault(); bars[Math.max(0, Math.min(bars.length - 1, j))].focus(); });
+  box.scrollLeft = box.scrollWidth; // narrow screens start at the latest years
 })();

@@ -16,15 +16,30 @@
   addEventListener('pagehide', () => { if (saveT) write(); });
   const sortOf = () => { const [k, d] = st.sort.split('-'); const key = NUM.has(k) || k === 'n' ? k : 'r'; return [key, d === 'asc' ? 1 : d === 'desc' ? -1 : key === 'r' || key === 'n' ? 1 : -1]; };
 
+  // ---------- the hero row (Directors, Studios): touch scrolls it natively; here the arrows, a mouse drag and the edge fades ----------
+  $$('[data-row]').forEach(row => {
+    const ctl = row.parentElement.querySelector('.dr-ctl'), go = ctl ? $$('.dr-go', ctl) : [], calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const say = () => { const max = row.scrollWidth - row.clientWidth, x = row.scrollLeft, over = max > 4; row.classList.toggle('on', over); row.classList.toggle('mid', x > 4); row.classList.toggle('end', x > max - 4); if (ctl) { ctl.hidden = !over; go[0].disabled = x <= 4; go[1].disabled = x > max - 4; } };
+    row.addEventListener('scroll', say, { passive: true }); new ResizeObserver(say).observe(row);
+    go.forEach(b => b.addEventListener('click', () => row.scrollBy({ left: Number(b.dataset.go) * row.clientWidth * .7, behavior: calm.matches ? 'auto' : 'smooth' })));
+    let x0 = null, s0 = 0, moved = false;
+    row.addEventListener('pointerdown', e => { moved = false; if (e.pointerType === 'mouse' && !e.button) { x0 = e.clientX; s0 = row.scrollLeft; } });
+    addEventListener('pointermove', e => { if (x0 === null) return; const dx = e.clientX - x0; if (!moved && Math.abs(dx) < 7) return; moved = true; row.classList.add('drag'); row.scrollLeft = s0 - dx; });
+    const up = () => { x0 = null; row.classList.remove('drag'); }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    row.addEventListener('click', e => { if (moved && e.detail) { moved = false; e.preventDefault(); } }, true); // the end of a drag is not a press
+    row.addEventListener('dragstart', e => e.preventDefault());
+  });
+
   function setup(block) {
     const table = $('.ar-t', block); if (!table || table.dataset.ready) return; table.dataset.ready = '1';
     const body = table.tBodies[0], rows = [...body.rows], limited = $$('[data-limited] li', block).map(l => l.textContent.trim());
     const tools = $('.ar-tools', block), count = $('[data-count]', block), chips = $('.ar-chips', block), none = $('.ar-none', block), allBtn = $('[data-all]', block);
     const ths = $$('th[data-sort]', table), ctl = k => tools && $(`[data-k="${k}"]`, tools);
     let all = false, facts = [], order = rows, sorted = 'r1';
+    rows.forEach((r, i) => { r.dataset.i = i + 1; }); // place in the published order: unique, unlike a shared rank
     // Career facts, fetched once when a row is first opened; files keep rank order (data-per: rows in each numbered file).
     const PER = Number(table.dataset.per) || rows.length;
-    const loadFacts = r => { const n = Math.floor((Number(r.dataset.r) - 1) / PER); return facts[n] ??= fetch(table.dataset.facts.replace('{n}', n)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(x => { const t = document.createElement('template'); t.innerHTML = x.html; return [...t.content.children]; }).catch(e => { facts[n] = null; throw e; }).then(l => l[(Number(r.dataset.r) - 1) % PER]); };
+    const loadFacts = r => { const n = Math.floor((Number(r.dataset.i) - 1) / PER); return facts[n] ??= fetch(table.dataset.facts.replace('{n}', n)).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(x => { const t = document.createElement('template'); t.innerHTML = x.html; return [...t.content.children]; }).catch(e => { facts[n] = null; throw e; }).then(l => l[(Number(r.dataset.i) - 1) % PER]); };
     const names = new Map(rows.map(r => [r, norm(r.dataset.n)]));
     // A value this industry's list does not offer (e.g. a decade nobody debuted in) is not applied here.
     const val = k => { const c = ctl(k); return !c ? '' : c.tagName === 'SELECT' && ![...c.options].some(o => o.value === st[k]) ? '' : st[k]; };
@@ -37,7 +52,7 @@
       const on = !!(q || min || Object.values(f).some(Boolean));
       const v = r => key === 'n' ? names.get(r) : r.dataset[key] === '' ? null : Number(r.dataset[key]);
       const moved = sorted !== key + dir; sorted = key + dir;
-      if (moved) order = [...rows].sort((a, b) => { const x = v(a), y = v(b); if (x === y) return a.dataset.r - b.dataset.r; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : 1) * dir; });
+      if (moved) order = [...rows].sort((a, b) => { const x = v(a), y = v(b); if (x === y) return a.dataset.i - b.dataset.i; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : 1) * dir; });
       let hits = 0, shown = 0;
       for (const r of order) {
         const ok = (!q || nameHit(names.get(r), q)) && Object.entries(f).every(([k, x]) => !x || r.dataset[k] === x) && Number(r.dataset.f) >= min; if (ok) hits++;
@@ -73,7 +88,7 @@
       else if (t.classList.contains('ar-exp')) {
         const r = t.closest('tr'), open = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', String(open));
         if (!open) { detailOf(r)?.remove(); t.removeAttribute('aria-controls'); return; }
-        const d = document.createElement('tr'), c = document.createElement('td'); d.className = 'ar-row2'; d.id = `ar-x-${block.dataset.ind}-${r.dataset.r}`; t.setAttribute('aria-controls', d.id); d.setAttribute('role', 'row'); c.setAttribute('role', 'cell'); c.colSpan = r.cells.length;
+        const d = document.createElement('tr'), c = document.createElement('td'); d.className = 'ar-row2'; d.id = `ar-x-${block.dataset.ind}-${r.dataset.i}`; t.setAttribute('aria-controls', d.id); d.setAttribute('role', 'row'); c.setAttribute('role', 'cell'); c.colSpan = r.cells.length;
         c.innerHTML = `<p class="muted small" role="status">Loading ${ONE === "studio" ? "films" : "career facts"}…</p>`; d.append(c); r.after(d);
         loadFacts(r).then(x => c.replaceChildren(x.cloneNode(true))).catch(() => { c.innerHTML = `<p class="muted small" role="status">${ONE === 'studio' ? 'Films' : 'Career facts'} could not be loaded. Close and open the row to try again.</p>`; });
       }

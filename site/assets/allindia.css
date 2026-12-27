@@ -20,14 +20,13 @@
 .ai-kpis b{font:600 clamp(28px,3.1vw,44px)/1 var(--serif);font-variant-numeric:lining-nums tabular-nums}.ai-kpis li:first-child b{color:var(--gold)}
 .ai-kpis span{margin-top:10px;font-size:15px;font-weight:600}.ai-kpis a:hover span{color:var(--gold)}.ai-kpis small{margin-top:2px;font-size:13px;line-height:1.4;color:#cdbcae}
 .ai-kpis a:focus-visible{outline-offset:-3px}
-.ai-still{position:absolute;right:clamp(16px,2vw,28px);top:18px;max-width:34ch;margin:0;font-size:12px;line-height:1.4;text-align:right;color:#d3c5b8;text-shadow:0 0 6px #000}.ai-still a{color:#fff;text-decoration:underline}
+.ai-still{position:absolute;right:clamp(16px,2vw,28px);top:18px;max-width:34ch;margin:0;font-size:12px;line-height:1.4;text-align:right;color:#e6dbd0;text-shadow:0 0 6px #000;z-index:1}.ai-still::before{content:"";position:absolute;z-index:-1;inset:-70px -110px;background:radial-gradient(closest-side,#0f0c0be0 50%,transparent);pointer-events:none}.ai-still a{color:#fff;text-decoration:underline}
 
 /* section navigation */
 .ai .ai-nav{margin:var(--sp4) 0 0;padding:8px 0;background:var(--bg)}
 .ai-nav li{flex:none}
 
 /* leaderboards */
-.ai-note{margin:0 0 var(--sp4);padding-left:12px;border-left:2px solid var(--gold2);font-size:15px;color:var(--fg2)}
 .ai-boards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp4)}
 .ai-board{display:flex;flex-direction:column;min-width:0;padding:var(--sp4) 0 0;border:1px solid var(--line);border-radius:var(--r3);background:var(--card);overflow:hidden}
 .ai-board h3{padding:0 var(--sp4) var(--sp3)}.ai-board ol{list-style:none;margin:0;padding:0}

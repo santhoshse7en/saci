@@ -1,5 +1,5 @@
 // Site search (loads /data/search.json on first focus), mobile menu, sortable/filterable tables, tabs,
-// chart tooltips and filters, the home head-to-head (shareable URL) and Pick a star. No dependencies.
+// chart tooltips and filters, and Pick a star. No dependencies.
 (() => {
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
   // Footer link groups: open on wider screens, collapsed into tap-to-open groups on phones.
@@ -8,36 +8,47 @@
 
   // ---------- mobile menu ----------
   const top = $('.top'), menuBtns = $$('.top .navt'), srt = $('.srt'), hs = $('#hsrch');
-  const setSearch = open => { if (!hs) return; hs.hidden = !open; srt.setAttribute('aria-expanded', String(open)); if (open) { setMenu(false); requestAnimationFrame(() => $('input', hs).focus()); } };
+  const setSearch = open => { if (!hs || hs.hidden === !open) return; if (open) hs.style.setProperty('--sw', `${srt.offsetWidth}px`); hs.hidden = !open; srt.setAttribute('aria-expanded', String(open)); if (open) { setMenu(false); requestAnimationFrame(() => $('input', hs).focus()); } };
   const setMenu = open => { top?.classList.toggle('open', open); menuBtns.forEach(b => b.setAttribute('aria-expanded', String(open))); };
   $('.navt')?.addEventListener('click', () => { setSearch(false); setMenu(!top.classList.contains('open')); });
-  srt?.addEventListener('click', () => {
-    // A page whose hero search is the full site search has one search bar: the header button goes to it.
-    // Scoped hero searches (industry hubs: data-kinds / data-plain) keep the header panel.
-    const hero = $('.hs:not([data-kinds]):not([data-plain]) input');
-    if (hero) { setMenu(false); hero.scrollIntoView({ block: 'center', behavior: 'smooth' }); hero.focus({ preventScroll: true }); return; }
-    setSearch(hs.hidden);
-  });
+  srt?.addEventListener('click', () => setSearch(hs.hidden));
+  // One search at a time: while the page's own search is on screen (home, 404, Releases), the header one steps aside; it comes
+  // back once that has scrolled away (html.hsoff; the same list is in full.css). Other scoped searches do not count.
+  const BIG = '.hs:not([data-kinds],[data-plain]),.rl-find,.rl-more .hs', seen = new Set();
+  const bigIO = srt && new IntersectionObserver(es => {
+    es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target));
+    document.documentElement.classList.toggle('hsoff', !seen.size); if (seen.size) setSearch(false);
+  }, { rootMargin: `-${top.offsetHeight}px 0px 0px` });
+  const watchBig = root => { if (bigIO) $$(BIG, root).forEach(b => bigIO.observe(b)); }; // also for industry blocks loaded later
+  watchBig(document);
+  // Escape on an empty box closes it (capture: the box keeps its own Escape to itself). On wide screens the box takes the
+  // button's place (full.css), so leaving it empty or clicking elsewhere puts the button back.
+  const wide = matchMedia('(min-width:1001px)');
+  hs?.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('input', hs).value) { e.stopPropagation(); setSearch(false); srt.focus(); } }, true);
+  hs?.addEventListener('focusout', e => { if (wide.matches && document.hasFocus() && !hs.contains(e.relatedTarget) && !$('input', hs).value) setSearch(false); });
+  document.addEventListener('click', e => { if (wide.matches && hs && !hs.hidden && !e.target.closest('.hsrch, .srt')) setSearch(false); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && top?.classList.contains('open')) { setMenu(false); $('.navt')?.focus(); }
-    if (e.key === 'Escape' && hs && !hs.hidden && hs.contains(document.activeElement) && !$('input', hs).value) { setSearch(false); srt.focus(); }
-    // "/" focuses the page's own search box (home), unless typing in a field.
+    // "/" focuses the page's own search box, or the header one once that has scrolled away, unless typing in a field.
     if (e.key === '/' && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName ?? '')) {
-      const hero = $('.hs input'); e.preventDefault(); if (hero) hero.focus(); else setSearch(true);
+      const own = [...seen][0] ?? ($(BIG) ? null : $('.hs')); e.preventDefault(); if (own) $('input:not([type=hidden])', own).focus(); else setSearch(true);
     }
   });
   $$('#menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
 
   // ---------- header over a page opening (html.full) ----------
   // It scrolls away with the picture; past it, only the industry bar stays and the header slides back in on the way up.
+  // Over the opening it stays see-through (.hpic); below it, it is solid.
   // It never hides while it is in use (menu or search open, or keyboard focus inside). Styles: full.css.
   const root = document.documentElement;
   if (top && root.classList.contains('full')) {
     let last = scrollY, turn = scrollY, hold = false, holdT = 0;
     const back = on => root.classList.toggle('hback', on), fixed = () => root.classList.contains('hfix');
     const busy = () => top.classList.contains('open') || (hs && !hs.hidden) || !!top.querySelector(':focus-visible');
+    const opening = $('.fhero, .fopen');
     const track = () => { const y = Math.max(0, Math.min(scrollY, root.scrollHeight - innerHeight)); // ignore the bounce past either end
-      if (y === 0) { root.classList.remove('hfix', 'hlive', 'hback'); last = turn = 0; return; }
+      if (y === 0) { root.classList.remove('hfix', 'hlive', 'hback', 'hpic'); last = turn = 0; return; }
+      root.classList.toggle('hpic', !!opening && opening.getBoundingClientRect().bottom > top.offsetHeight);
       if (!fixed() && y > top.offsetHeight) { root.classList.add('hfix'); if (busy()) back(true); void top.offsetWidth; root.classList.add('hlive'); }
       if ((y > last) !== (last > turn)) turn = last; // direction changed
       last = y;
@@ -181,7 +192,7 @@
   });
   initTabs(document);
   // An industry block loaded on demand (ranking pages) gets the same table and tab behaviour.
-  window.SACIinit = root => { initTables(root); initTabs(root); initDnav(root); initSearch(root); };
+  window.SACIinit = root => { initTables(root); initTabs(root); initDnav(root); initSearch(root); watchBig(root); };
 
   // One fixed tooltip for every chart: centred above the point, flipped below near the top, kept inside the window.
   let sharedTip;
@@ -273,131 +284,6 @@
 
   // ---------- releases: jump to a year ----------
   $$('[data-yj]').forEach(s => s.addEventListener('change', () => { if (s.value) location.href = `/year/${s.value}`; }));
-
-  // ---------- head to head ----------
-  // Row (pooled All India SACI RANK board, every industry): {n name, r rank, s SACI RANK, cf confidence, h href, i image, id slug, ind home industry,
-  //   ls industries, d since, f films, rt rated, hi hits, hr hit rate, c1 ₹100 Cr films, gr grossed, md median gross, bg biggest gross, bgt its title,
-  //   directors also cy career years, ce latest film year, dn films directed, dr of them in the last 10 years, dt typical gap in months;
-  //   studios the same (dn films produced) with sa share and sn count of ranked films made alone, im films per industry;
-  //   k Tamil career measures or null: {s, lo, hi, c [six parts], bf best-scored film}}. Missing stays null and names no leader.
-  // One block per SACI RANK category (section[data-cmp]: stars, directors, production); each has its own pickers and data.
-  // ?cat= picks the category shown, ?vs= the pair within it. Categories never mix.
-  const cmps = $$('[data-cmp]'), qs = new URLSearchParams(location.search), cat0 = cmps.some(x => x.dataset.cmp === qs.get('cat')) ? qs.get('cat') : cmps[0]?.dataset.cmp;
-  const showCat = c => { cmps.forEach(x => { x.hidden = x.dataset.cmp !== c; }); $$('[data-cmp-tab]').forEach(t => t.dataset.cmpTab === c ? t.setAttribute('aria-current', 'page') : t.removeAttribute('aria-current')); };
-  if (cmps.length > 1) {
-    showCat(cat0);
-    document.addEventListener('click', e => { const t = e.target.closest('[data-cmp-tab]'); if (!t) return; e.preventDefault(); showCat(t.dataset.cmpTab); const u = new URL(location.href); u.searchParams.set('cat', t.dataset.cmpTab); u.searchParams.delete('vs'); u.hash = ''; history.replaceState(null, '', u); });
-  }
-  cmps.forEach(sec => {
-    const cd = $('[data-cmp-data]', sec), out = $('.cmp-out', sec), cat = sec.dataset.cmp, one = sec.dataset.one;
-    if (!cd || !out) return;
-    let D = null; try { D = JSON.parse(cd.textContent); } catch { out.innerHTML = `<p class="cerr">The comparison data could not be loaded. <a href="${sec.dataset.all}">See the full ranking instead</a>.</p>`; }
-    const A = $('[data-ca]', sec), B = $('[data-cb]', sec);
-    if (D?.length > 1) {
-      const PARTS = [['Film performance', 'How good the films are on average'], ['Box office', 'Box-office power from tracked grosses'], ['Hit rate', 'How often the films hit'], ['Consistency & form', 'How steady, and how the latest films did'], ['Productivity', 'How busy, when the films are good'], ['Longevity', 'Career span']]; // Tamil career measures, in the order of k.c[]
-      const FILMS = { star: 'Lead films', director: 'Films in SACI RANK', studio: 'Productions' }[one] ?? 'Films';
-      const bySlug = new Map(D.map((r, i) => [r.id, i]));
-      const cr = v => `₹${Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 })} Cr`;
-      const head = (r, side) => {
-        const img = r.i ? `<img src="${esc(r.i)}" alt="" width="96" height="120">` : `<span class="ci-i" aria-hidden="true">${esc(r.n.split(/\s+/).map(w => w[0]).slice(0, 2).join(''))}</span>`;
-        const name = r.h ? `<a href="${esc(r.h)}">${esc(r.n)}</a>` : esc(r.n);
-        return `<div class="cw ${side}">${img}<div><b class="cn">${name}</b><span class="cx">SACI RANK #${r.r}${r.ind ? ` · ${esc(r.ind)}` : ''}${r.d ? ` · ${one === 'star' ? 'first credit' : one === 'studio' ? 'films from' : 'since'} ${r.d}` : ''}</span></div></div>`;
-      };
-      // One metric row. better: 'high' marks the larger value as the leader; null shows the values as context only.
-      const row = (label, hint, av, bv, { show = v => v, bar = null, better = 'high', sub = ['', ''] } = {}) => {
-        const has = av != null && bv != null, aw = has && better && av > bv, bw = has && better && bv > av;
-        const cell = (v, w, s, side) => `<span class="cv ${side}${w ? ' win' : ''}">${v == null ? '<span class="muted" title="Not enough data">—</span>' : esc(show(v))}${w ? '<span class="wt"><span aria-hidden="true">▲</span> leads</span>' : ''}${s ? `<small>${esc(s)}</small>` : ''}</span>`;
-        const bars = bar ? `<div class="cbar"><span class="${aw ? 'win' : ''}" style="width:${Math.min(100, (av ?? 0) / bar * 100)}%"></span></div><div class="cbar r"><span class="${bw ? 'win' : ''}" style="width:${Math.min(100, (bv ?? 0) / bar * 100)}%"></span></div>` : '';
-        return { label, t: !better ? null : !has ? 'na' : aw || bw ? 'w' : 'tie', html: `<div class="crow${better ? '' : ' ctx'}"><div class="ct">${cell(av, aw, sub[0], 'l')}<span class="cl">${label}<small>${hint}</small></span>${cell(bv, bw, sub[1], 'r')}</div>${bars}</div>`, w: aw ? 'a' : bw ? 'b' : null };
-      };
-      const group = (title, note, rows, a, b, tally = true) => {
-        const tr = rows.filter(r => !r.headline && r.t && r.t !== 'na'), wa = tr.filter(r => r.w === 'a').length, wb = tr.filter(r => r.w === 'b').length; // headline and rows missing a value are not counted
-        const sum = !tally ? '<span class="cg-t muted">Context, no winner</span>' : !tr.length ? '<span class="cg-t muted">Not enough data</span>' : wa === wb ? `<span class="cg-t">${wa ? `Level, ${wa}–${wb}` : 'Level'}${tr.length - wa - wb ? `, ${tr.length - wa - wb} tied` : ''}</span>` : `<span class="cg-t"><b>${esc((wa > wb ? a : b).n)}</b> leads ${Math.max(wa, wb)} of ${tr.length} measures</span>`;
-        return `<section class="cg"><div class="cg-h"><h3>${title}</h3>${sum}</div>${note ? `<p class="cg-n">${note}</p>` : ''}${rows.map(r => r.html).join('')}</section>`;
-      };
-      const syncUrl = (a, b) => { const u = new URL(location.href); u.searchParams.set('cat', cat); u.searchParams.set('vs', `${a.id},${b.id}`); u.hash = sec.id; history.replaceState(null, '', u); };
-      const draw = (push = true) => {
-        const a = D[A.value], b = D[B.value];
-        if (!a || !b) return;
-        if (a === b) { out.innerHTML = `<p class="cerr">Pick two different ${one}s to compare.</p>`; return; }
-        // SACI RANK: one pooled All India run, so any two industries share the scale.
-        const pct = v => `${Math.round(v * 100)}%`, f1 = v => Number(v).toFixed(1);
-        const career = [
-          { ...row('SACI RANK', 'Career score, out of 100', a.s, b.s, { show: f1, bar: 100, sub: [a.cf ? `${a.cf} confidence` : '', b.cf ? `${b.cf} confidence` : ''] }), headline: true },
-          row('Success rate', 'Hits ÷ finished films with a verdict', a.hr, b.hr, { show: pct, bar: 1, sub: [a.rt ? `${a.hi} of ${a.rt}` : '', b.rt ? `${b.hi} of ${b.rt}` : ''] }),
-          row('Hit films', 'Hit, Super Hit or Blockbuster', a.rt ? a.hi : null, b.rt ? b.hi : null),
-        ];
-        const box = [
-          row('₹100 Cr films', one === 'star' ? 'Confirmed worldwide gross of ₹100 Cr or more' : 'Worldwide gross of ₹100 Cr or more', a.gr ? a.c1 : null, b.gr ? b.c1 : null),
-          row('Typical box office', 'Median worldwide gross per film', a.md, b.md, { show: cr }),
-          row('Biggest grosser', 'Highest sourced worldwide gross', a.bg, b.bg, { show: cr, sub: [a.bgt, b.bgt] }),
-        ];
-        const k = a.k ?? {}, m = b.k ?? {}, both = !!(a.k && b.k);
-        const tamil = [
-          { ...row('Tamil career score', 'Tamil films since 2000, out of 100', k.s ?? null, m.s ?? null, { show: f1, bar: 100, sub: [a.k ? `likely ${k.lo}–${k.hi}` : '', b.k ? `likely ${m.lo}–${m.hi}` : ''] }), headline: true },
-          ...PARTS.map(([l, h], i) => row(l, h, k.c?.[i] ?? null, m.c?.[i] ?? null, { bar: 100 })),
-        ];
-        const film = [
-          row(FILMS, 'Theatrical, since 2000; recent releases included', a.f, b.f, { better: null }),
-          row('With a sourced verdict', 'Finished films with a verdict on record', a.rt, b.rt, { better: null }),
-          row('With a sourced gross', 'Films with a worldwide figure on record', a.gr, b.gr, { better: null }),
-          row('Industries', 'Languages of these films, most first', a.ls || null, b.ls || null, { better: null }),
-          row('Best-scored film', 'Highest Tamil film score', k.bf || null, m.bf || null, { better: null }),
-        ];
-        const months = v => v < 24 ? `${v} month${v === 1 ? '' : 's'}` : `${(v / 12).toFixed(1)} years`;
-        const making = one === 'studio' ? [
-          row('Portfolio', 'Every released Indian film, in any industry', a.dn || null, b.dn || null, { better: null }),
-          row('Years on record', 'First to latest released film', a.cy ?? null, b.cy ?? null, { show: v => `${v} year${v === 1 ? '' : 's'}`, better: null, sub: [a.cy ? `${a.d}–${a.ce}` : '', b.cy ? `${b.d}–${b.ce}` : ''] }),
-          row('Last 10 years', 'Films released in that time', a.dn ? a.dr : null, b.dn ? b.dr : null, { better: null }),
-          row('Made alone', 'Ranked films with no other studio credited', a.sa ?? null, b.sa ?? null, { show: pct, better: null, sub: [a.f ? `${a.sn} of ${a.f}` : '', b.f ? `${b.sn} of ${b.f}` : ''] }),
-          row('Industry spread', 'Portfolio films by language', a.im || null, b.im || null, { better: null }),
-        ] : one !== 'director' ? [] : [
-          row('Career length', 'First to latest released film', a.cy ?? null, b.cy ?? null, { show: v => `${v} year${v === 1 ? '' : 's'}`, better: null, sub: [a.cy ? `${a.d}–${a.ce}` : '', b.cy ? `${b.d}–${b.ce}` : ''] }),
-          row('Films directed', 'Every released Indian film, in any industry', a.dn || null, b.dn || null, { better: null }),
-          row('Last 10 years', 'Films directed in that time', a.dn ? a.dr : null, b.dn ? b.dr : null, { better: null }),
-          row('Typical gap', 'Median time between films', a.dt ?? null, b.dt ?? null, { show: months, better: null }),
-        ];
-        // Summary: built only from the rows above. Counted measures are the non-headline career and box-office rows
-        // (plus the Tamil measures when both have them); a missing value is neither a win nor a loss.
-        const counted = [...career, ...box, ...(both ? tamil : [])].filter(r => !r.headline && r.t);
-        const lc = l => l.startsWith('₹') ? l : l.toLowerCase();
-        const wonBy = w => counted.filter(r => r.w === w).map(r => lc(r.label)), ties = counted.filter(r => r.t === 'tie'), na = counted.filter(r => r.t === 'na');
-        const list = xs => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
-        const lead = a.s > b.s ? a : b.s > a.s ? b : null, gap = lead ? Math.abs(a.s - b.s).toFixed(1) : null;
-        const low = [a, b].filter(r => r.cf === 'Low').map(r => esc(r.n));
-        const wa = wonBy('a'), wb = wonBy('b');
-        const lines = [
-          !lead ? `Level on SACI RANK at ${f1(a.s)}.` : `${esc(lead.n)} leads SACI RANK by ${gap} point${gap === '1.0' ? '' : 's'}, ${f1(lead.s)} to ${f1((lead === a ? b : a).s)}.`,
-          [wa.length ? `${esc(a.n)} is ahead on ${list(wa)}` : '', wb.length ? `${esc(b.n)} on ${list(wb)}` : ''].filter(Boolean).join('; ') + (wa.length || wb.length ? '.' : ''),
-          ties.length ? `Level on ${list(ties.map(r => lc(r.label)))}.` : '',
-          low.length ? `${low.join(' and ')} ${low.length > 1 ? 'have' : 'has'} few sourced films behind the score, so treat the gap as provisional.` : '',
-        ].filter(Boolean);
-        const tally = `<span class="ctal small muted">${esc(a.n)} leads ${wa.length} · ${esc(b.n)} leads ${wb.length} · level ${ties.length}${na.length ? ` · no data ${na.length}` : ''}, of ${counted.length} measures</span>`;
-        const scoreNote = `${lines.join(' ')}<br>${tally}`;
-        out.innerHTML = `<div class="chead">${head(a, 'l')}<span class="cvs" aria-hidden="true">vs</span>${head(b, 'r')}</div><p class="cverd">${scoreNote}</p>
-<div class="cgrid">${group('Career performance', 'SACI RANK scores every industry in one pool, out of 100; confidence reflects how many sourced films stand behind it. Verdicts count only after six months; a newer release is never a hit.', career, a, b)}
-${group('Box-office performance', 'Worldwide gross (all territories), nominal ₹ crore as sourced, not adjusted for inflation or market size. A dash means no sourced figure; it never counts as a loss.', box, a, b)}
-${!a.k && !b.k ? '' : group('Tamil career profile', both ? 'Six measures of Tamil films since 2000.' : 'Six measures of Tamil films since 2000. Careers outside Tamil cinema are not measured this way, so they show a dash and are not counted.', tamil, a, b, both)}
-${making.length ? group(one === 'studio' ? 'Production portfolio' : 'Filmmaking career', `From catalogue credits, films before 2000 and streaming releases included. ${one === 'studio' ? 'Size and age describe a studio' : 'Length and pace describe a career'}; they are not a contest.`, making, a, b, false) : ''}
-${group('Filmography', 'Counts give context, not a ranking, so these rows have no leader.', film, a, b, false)}</div>`;
-        if (push) syncUrl(a, b);
-      };
-      const vs = cat === cat0 ? qs.get('vs') : null;
-      if (vs) { const [p, q] = vs.split(',').map(s => bySlug.get(s)); if (p != null) { A.value = String(p); B.value = String(q ?? (p === 0 ? 1 : 0)); } }
-      A.addEventListener('change', () => draw()); B.addEventListener('change', () => draw());
-      $('[data-cw]', sec)?.addEventListener('click', () => { [A.value, B.value] = [B.value, A.value]; draw(); });
-      $('[data-cr]', sec)?.addEventListener('click', () => {
-        const pool = Math.min(D.length, 30), i = Math.floor(Math.random() * pool); let j = Math.floor(Math.random() * (pool - 1)); if (j >= i) j++;
-        A.value = String(i); B.value = String(j); draw();
-      });
-      $('[data-cl]', sec)?.addEventListener('click', async () => {
-        const s = $('[data-cls]', sec), link = location.href;
-        try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: document.title, url: link }); else { await navigator.clipboard.writeText(link); s.textContent = 'Link copied.'; } }
-        catch { s.textContent = link; }
-      });
-      draw(!!vs);
-    }
-  });
 
   // ---------- pick a star: search, A–Z, career start, sort, show all ----------
   $$('[role=tabpanel]').forEach(p => {
@@ -534,7 +420,9 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
 (() => {
   const gone = img => img.closest('.yt')?.classList.add('yt-x');
   document.addEventListener('error', e => { if (e.target.matches?.('.yt img')) gone(e.target); }, true);
-  document.addEventListener('load', e => { if (e.target.matches?.('.yt img') && e.target.naturalWidth <= 120) gone(e.target); }, true);
+  document.addEventListener('load', e => { if (!e.target.matches?.('.yt img') || e.target.dataset.hd) return; if (e.target.naturalWidth <= 120) return gone(e.target);
+    if (e.target.clientWidth < 600) return; const hd = new Image(), t = e.target; // the player is wide here: use the large thumbnail where the video has one
+    hd.onload = () => { if (hd.naturalWidth > 640) { t.dataset.hd = 1; t.src = hd.src; } }; hd.src = t.src.replace('hqdefault', 'maxresdefault'); }, true);
   document.addEventListener('click', e => {
     const b = e.target.closest('.yt-btn'); if (!b) return;
     const box = b.closest('.yt'), f = document.createElement('iframe');
@@ -543,4 +431,22 @@ ${group('Filmography', 'Counts give context, not a ranking, so these rows have n
     f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
     box.replaceChildren(f); f.focus();
   });
+})();
+
+// Sections ease in once as they are scrolled to: headings and blocks rise, table and list rows follow one another, bars draw out.
+// Text stays readable throughout and nothing is hidden beforehand: what is on screen at load, or meets a browser without this, is simply there. Off with reduced motion.
+(() => {
+  if (!window.IntersectionObserver || !Element.prototype.animate || document.documentElement.matches('.cine:not(.soft)') || matchMedia('(prefers-reduced-motion: reduce)').matches) return; // profiles and films move in cinema.css
+  const EASE = 'cubic-bezier(.22,1,.36,1)', ROWS = 12, waiting = new WeakSet(), known = new WeakSet();
+  const rise = (el, delay, y) => el.animate([{ opacity: .3, translate: `0 ${y}px` }, { opacity: 1, translate: '0 0' }], { duration: 520, delay, easing: EASE, fill: 'backwards' });
+  const grow = (el, delay) => el.querySelectorAll('.sbar i,.si-bar i,.st-mk i').forEach(i => i.animate([{ scale: '0 1', transformOrigin: '0 50%' }, { scale: '1 1', transformOrigin: '0 50%' }], { duration: 700, delay: delay + 80, easing: EASE, fill: 'backwards' }));
+  const enter = (el, delay) => {
+    if (/^(TBODY|OL|UL)$/.test(el.tagName)) return [...el.children].filter(r => r.offsetHeight).slice(0, ROWS).forEach((r, i) => { rise(r, delay + i * 28, 12); grow(r, delay + i * 28); });
+    if (el.offsetHeight < innerHeight * 1.2) { rise(el, delay, 24); grow(el, delay); }
+  };
+  const io = new IntersectionObserver(list => { let n = 0;
+    for (const e of list) { if (!e.isIntersecting) { waiting.add(e.target); continue; } io.unobserve(e.target); if (waiting.has(e.target)) enter(e.target, Math.min(n++, 5) * 70); } });
+  const watch = root => { const all = [...root.querySelectorAll('main section:not(.hero2,.fopen)>:not(section,script,details,[hidden]),main section:not(.hero2,.fopen) table>tbody')];
+    for (const el of all) if (!known.has(el) && !(el.tagName !== 'TBODY' && el.querySelector('table,section')) && !el.closest('.hero2,.fopen')) { known.add(el); io.observe(el); } };
+  const app = window.SACIinit; window.SACIinit = root => { app?.(root); watch(document); }; watch(document);
 })();
