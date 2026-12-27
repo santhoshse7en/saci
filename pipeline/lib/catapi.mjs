@@ -17,11 +17,17 @@ const norm = s => String(s ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, 
 // Spelling variants of transliterated names differ mostly in doubled letters (Baahubali, Bahubali): fold them to one. Digits stay.
 // Same rule as the quick search (site/assets/app.js); tests/search.test.mjs holds the two together.
 const fold = s => s.replace(/([a-z])\1+/g, '$1');
-// 2 = every word as typed, 1 = every word once folded (a word folded below 3 letters must match as typed), 0 = no match.
+// Folded and without spaces, so "shahrukh" finds "Shah Rukh Khan": five letters or more, starting where a word starts.
+const joined = (text, words) => { const j = fold(words.join('')); return j.length > 4 && fold(text.replace(/ /g, '')).includes(j) && text.split(' ').some((w, i, a) => fold(a.slice(i).join('')).startsWith(j)); };
+// The initials of a name of three words or more ("srk", "ddlj").
+const initials = (text, words) => words.length === 1 && words[0].length > 2 && text.split(' ').map(w => w[0]).join('') === words[0];
+// 2 = every word as typed, 1 = every word once folded (a word folded below 3 letters must match as typed) or joined, 0.5 = initials, 0 = no match.
 export const nameMatch = (name, q) => {
   const text = norm(name), words = norm(q).split(' '); if (words.every(w => text.includes(w))) return 2;
-  const folded = fold(text); return words.every(w => { const v = fold(w); return v.length < 3 ? text.includes(w) : folded.includes(v); }) ? 1 : 0;
+  const folded = fold(text); return words.every(w => { const v = fold(w); return v.length < 3 ? text.includes(w) : folded.includes(v); }) || joined(text, words) ? 1 : initials(text, words) ? 0.5 : 0;
 };
+// The rows whose name (at position n) answers the search. Initials count only when no name does.
+const matching = (rows, q, n) => { const m = rows.map(r => [r, nameMatch(r[n], q)]).filter(x => x[1]), named = m.filter(x => x[1] >= 1); return (named.length ? named : m).map(x => x[0]); };
 
 // How well a list answers a search, for picking which list to open: [level, names at stake].
 // Level 5 = a name that is the search, 4 = one that begins with it, 3 = one whose words start with the typed words,
@@ -33,7 +39,7 @@ const listFit = (rows, q) => {
   let level = 1, asTyped = 0, near = 0;
   for (const r of rows) {
     const t = norm(r[1]); if (t === typed) return [5, 0];
-    if (starts(t, words)) { asTyped++; level = Math.max(level, t.startsWith(typed) ? 4 : 3); } else if (usable && starts(fold(t), close)) near++;
+    if (starts(t, words)) { asTyped++; level = Math.max(level, t.startsWith(typed) ? 4 : 3); } else if ((usable && starts(fold(t), close)) || joined(t, words)) near++;
   }
   return asTyped ? [level, asTyped] : near ? [2, near] : [1, rows.length];
 };
@@ -63,11 +69,13 @@ export function limiter({ window, max } = LIMIT, now = () => Date.now()) {
 
 // One page of a browse list. rows: lists/<ind>-<kind>.json. Same filters and sorts the browse page offers.
 // Films: [id, title, poster, year, date, genres, saci, status]; people and studios: [id, name, pic, n, y0, y1, saci].
-export function listPage(rows, { kind, q = '', sort = '', y = 0, p = 1 }) {
+// Films open on the latest releases; films still to come, or without a date, follow them.
+export function listPage(rows, { kind, q = '', sort = '', y = 0, p = 1, today = new Date().toISOString().slice(0, 10) }) {
   const film = kind === 'films';
-  if (norm(q)) rows = rows.filter(r => nameMatch(r[1], q));
-  if (film && y) rows = rows.filter(r => r[3] === y && (!r[7] || r[7] === 'Released')); // a year is its releases (as /releases)
-  if (film) { if (sort === 'old') rows = rows.slice().reverse(); else if (sort === 'az') rows = rows.slice().sort((a, b) => a[1].localeCompare(b[1])); }
+  if (norm(q)) rows = matching(rows, q, 1);
+  const out = r => r[3] && (!r[7] || r[7] === 'Released') && (r[4] ? r[4] <= today : r[3] <= +today.slice(0, 4));
+  if (film && y) rows = rows.filter(r => r[3] === y && out(r)); // a year is its releases (as /releases)
+  if (film) { if (!sort) rows = [...rows.filter(out), ...rows.filter(r => !out(r))]; else if (sort === 'old') rows = [...rows.filter(out).reverse(), ...rows.filter(r => !out(r))]; else if (sort === 'az') rows = rows.slice().sort((a, b) => a[1].localeCompare(b[1])); }
   else if (sort === 'az') rows = rows.slice().sort((a, b) => a[1].localeCompare(b[1]));
   else if (sort === 'recent') rows = rows.slice().sort((a, b) => (b[5] ?? 0) - (a[5] ?? 0) || b[3] - a[3]);
   const pages = Math.max(1, Math.ceil(rows.length / PER)), page = Math.min(Math.max(1, p | 0), pages);

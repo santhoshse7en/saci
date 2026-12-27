@@ -32,7 +32,8 @@ html.full,.full body{overflow-x:clip} /* .fopen measures in vw, which counts the
 .full .hsrch .wrap{flex:1;min-width:0}.full .hsrch .search{width:var(--sw,270px);margin:0 0 0 auto;pointer-events:auto}
 .full .hsrch input{height:44px;padding:0 12px 0 46px;border-color:var(--gold);border-radius:99px;font-size:14.5px}
 .full .hsrch .si{left:17px;width:20px;height:20px;color:var(--fg)}.full .hsrch ul{left:auto;width:400px}}
-@media (max-width:1000px){.full .top:has(#hsrch:not([hidden])){background:var(--bg);box-shadow:0 1px 0 var(--line)}.full .srt span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.full .top .ib{color:var(--fg)}.full .navt{background:rgba(15,12,11,.55);border-color:rgba(244,237,230,.28)}
+@media (max-width:1000px){.full .top:has(#hsrch:not([hidden])){background:var(--bg);box-shadow:0 1px 0 var(--line)}.full .srt span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.full .top .ib{color:var(--fg)}.full .navt{background:rgba(15,12,11,.55);border-color:rgba(244,237,230,.28)}.navt path{transform-origin:12px 12px;transition:transform .18s ease,opacity .18s ease}
+.top.open .navt path:first-child{transform:rotate(45deg) translateY(5px)}.top.open .navt path:nth-child(2){opacity:0}.top.open .navt path:last-child{transform:rotate(-45deg) translateY(-5px)}
 .js.full .menu nav[aria-label=Main] a[aria-current=page]::after{bottom:10px}}
 
 /* picture: one still behind the opening, darkened where the words are */
@@ -112,7 +113,7 @@ main.wrap:has(.fopen){padding-top:0}
 .full .hub-stats li:nth-child(n+3){border-top:1px solid rgba(255,255,255,.12)}.full .hub-stats{grid-template-columns:1fr 1fr}.full .hub-stats li:nth-child(odd){padding-left:0;border-left:0}.full .hub-stats li{padding:14px 14px 16px}}
 @media (max-width:600px){.full .hero2:is(.ar-hero,.fx-hero,.rl-hero,.ai-hero,.hub-hd,.hm-hero,.nf){padding-top:calc(var(--hdr) + 20px)}.full .hero2:is(.ar-hero,.ai-hero,.hub-hd,.fx-hero,.rl-hero,.hm-hero,.nf) :is(h1,.hx){font-size:clamp(34px,10.6vw,40px)}.js.full .ar-hero .ctas{display:none} /* the ranking starts one swipe down */
 .full .ai-kpis{margin-inline:calc(-1*var(--gutter))}.fopen{padding-top:calc(var(--hdr) + 20px);padding-bottom:var(--sp5)}.fopen:not(.hero2)>h1{font-size:clamp(32px,9.6vw,40px)}}
-@media (prefers-reduced-motion:reduce){.full.hlive .top,.full.hlive .gbar,.js.full.hlive .srt.srt,.full .ar-t thead th{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.full.hlive .top,.full.hlive .gbar,.js.full.hlive .srt.srt,.navt path,.full .ar-t thead th{transition:none!important}}
 /* film cuts: pages change through black, and the Home, Actors, Releases and Compare openings start in widescreen, their black bars
    drawing back once. Neither runs with reduced motion, where the bars are not drawn. */
 @media (prefers-reduced-motion:no-preference){

@@ -63,15 +63,51 @@
   // A picture that fails to load gives way to the initials.
   document.addEventListener('error', e => { const i = e.target; if (i.matches?.('.cp-pic img')) i.outerHTML = `<span class="cp-ini" aria-hidden="true">${esc(i.dataset.ini)}</span>`; else if (i.matches?.('.cp-post img')) i.remove(); }, true);
 
+  // Type to find a name. The select stays the one source of the choice (and all there is without this script): the box
+  // reads its options and, on a pick, sets its value and fires its change event. Returns the call that shows the choice.
+  const picker = (sel, id) => {
+    const label = sel.closest('label'), wrap = document.createElement('div'), inp = document.createElement('input'), ul = document.createElement('ul'), opts = [...sel.options].map(o => ({ v: o.value, t: o.textContent, n: o.textContent.replace(/^#\d+ /, '') }));
+    let hits = [], at = -1;
+    wrap.className = 'cp-f'; label.replaceWith(wrap); wrap.append(label, ul); label.insertBefore(inp, sel); sel.hidden = true;
+    Object.assign(inp, { type: 'text', autocomplete: 'off', spellcheck: false }); ul.id = id; ul.hidden = true;
+    for (const [k, v] of Object.entries({ role: 'combobox', 'aria-expanded': 'false', 'aria-controls': id, 'aria-autocomplete': 'list' })) inp.setAttribute(k, v);
+    ul.setAttribute('role', 'listbox'); ul.setAttribute('aria-label', label.textContent.trim().split('\n')[0].slice(0, 40).replace(/#.*$/, ''));
+    const now = () => opts.find(o => o.v === sel.value)?.t ?? '';
+    const shut = () => { ul.hidden = true; at = -1; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); inp.value = now(); };
+    const mark = i => { ul.children[at]?.classList.remove('on'); at = i; const li = ul.children[i]; if (!li) return inp.removeAttribute('aria-activedescendant'); li.classList.add('on'); inp.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); };
+    // Best match first; the ranking order holds within a level. Initials count only when no name matches.
+    const open = q => {
+      const m = opts.map(o => [o, window.SACImatch?.(o.n, q) ?? (o.n.toLowerCase().includes(q.trim().toLowerCase()) ? 2 : 0)]), top = Math.max(...m.map(x => x[1]));
+      hits = m.filter(x => x[1] && (x[1] >= 1 || top < 1)).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+      ul.innerHTML = hits.length ? hits.map((o, i) => `<li role="option" id="${id}-${i}" aria-selected="${o.v === sel.value}">${esc(o.t)}</li>`).join('') : '<li class="none" role="option" aria-disabled="true" aria-selected="false">No match: only active, ranked names can be compared</li>';
+      ul.hidden = false; at = -1; inp.setAttribute('aria-expanded', 'true'); mark(!hits.length ? -1 : q ? 0 : Math.max(0, hits.findIndex(o => o.v === sel.value)));
+    };
+    const pick = i => { const o = hits[i]; if (!o) return; const changed = o.v !== sel.value; sel.value = o.v; shut(); if (changed) sel.dispatchEvent(new Event('change')); };
+    inp.addEventListener('focus', () => inp.select());
+    inp.addEventListener('click', () => { if (ul.hidden) open(''); });
+    inp.addEventListener('input', () => open(inp.value));
+    inp.addEventListener('blur', shut);
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (ul.hidden) open(''); else if (hits.length) mark((at + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length); }
+      else if (e.key === 'Enter' && !ul.hidden) { e.preventDefault(); pick(at); }
+      else if (e.key === 'Escape' && !ul.hidden) { e.preventDefault(); shut(); inp.select(); }
+    });
+    ul.addEventListener('pointerdown', e => e.preventDefault()); // keeps the focus, so the list is still open for the click
+    ul.addEventListener('mousedown', e => e.preventDefault());
+    ul.addEventListener('click', e => { const li = e.target.closest('li'); if (li) pick([...ul.children].indexOf(li)); });
+    return shut;
+  };
+
   secs.forEach(sec => {
     const cd = $('[data-cmp-data]', sec), out = $('.cmp-out', sec), stage = $('[data-stage]', sec), say = $('[data-say]', sec), cat = sec.dataset.cmp, one = sec.dataset.one;
     if (!cd || !out) return;
     let D = null; try { D = JSON.parse(cd.textContent); } catch { out.innerHTML = `<p class="cp-err">The comparison data could not be loaded. <a href="${sec.dataset.all}">See the full ranking instead</a>.</p>`; }
     if (!(D?.length > 1)) return;
-    const A = $('[data-ca]', sec), B = $('[data-cb]', sec), bySlug = new Map(D.map((r, i) => [r.id, i]));
+    const A = $('[data-ca]', sec), B = $('[data-cb]', sec), bySlug = new Map(D.map((r, i) => [r.id, i])), shows = [A, B].map((s, i) => picker(s, `cp-${cat}-${i}`));
     const FILMS = { star: 'Lead films', director: 'Films in SACI RANK', studio: 'Productions' }[one] ?? 'Films';
     const syncUrl = (a, b) => { const u = new URL(location.href); u.searchParams.set('cat', cat); u.searchParams.set('vs', `${a.id},${b.id}`); u.hash = sec.id; history.replaceState(null, '', u); };
     const draw = (push = true) => {
+      shows.forEach(f => f());
       const a = D[A.value], b = D[B.value];
       if (!a || !b) return;
       was = [A.value, B.value];

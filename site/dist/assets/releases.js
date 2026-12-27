@@ -111,6 +111,14 @@
   // Depth stops: passed, front, then ever further back. Between stops everything is interpolated, so a drag is continuous.
   const WIDE = { x: [1.2, .81, .645, .55, .488, .445, .415], y: [1.02, .79, .625, .575, .545, .52, .505], h: [1.1, .64, .46, .335, .25, .19, .15], b: [0, 0, 1.2, 3, 6, 9, 13], o: [0, 1, .94, .8, .6, .35, 0] };
   const NARROW = { x: [-.35, .35, .64, .8, .89, .945, .98], y: [1.1, .97, .85, .78, .735, .705, .69], h: [1.2, .84, .62, .46, .35, .27, .21], b: [0, 0, 1, 2.4, 5, 8, 11], o: [0, 1, .94, .8, .6, .35, 0] };
+  // The words sit under the smaller posters and left of the front one: those posters rise (and shrink if they must) to clear them.
+  const fit = (w, now, W, H) => {
+    now.style.maxWidth = ''; if (innerWidth <= 900) return NARROW;
+    const box = w.getBoundingClientRect(), front = box.left + WIDE.x[1] * W - WIDE.h[1] * H / 3;
+    now.style.maxWidth = `${Math.max(180, front - now.getBoundingClientRect().left - 16)}px`;
+    const y = Math.min(WIDE.y[2], (now.getBoundingClientRect().top - box.top - 12) / H), k = Math.min(1, Math.max(.4, (y - .165) / WIDE.h[2])), far = (a, f) => a.map((v, i) => i < 2 ? v : f(v));
+    return { ...WIDE, y: far(WIDE.y, v => v + y - WIDE.y[2]), h: far(WIDE.h, v => v * k) };
+  };
   const walk = top => {
     const w = $('[data-walk]', top); if (!w || w.dataset.ready) return; w.dataset.ready = '1';
     const figs = $$('.rl-fig', w), last = figs.length - 1, now = $('.rl-now', top), glow = $('.rl-glow', top), ticks = $$('.rl-scrub a', top), big = $('b', now), ct = $('.ct', now), cap = $('.cap', now), go = $('.go', now), pre = ticks[0].getAttribute('href').replace(/\d+$/, '');
@@ -129,13 +137,13 @@
     const step = t => { const dt = Math.min(50, t - t0); t0 = t; p += (to - p) * (1 - Math.exp(-dt * .0062)); if (Math.abs(to - p) < .0008) p = to; paint(); raf = p === to ? 0 : requestAnimationFrame(step); };
     const run = () => { tell(); if (calm()) { p = to; return paint(); } if (!raf) { t0 = performance.now(); raf = requestAnimationFrame(step); } };
     const goTo = i => { to = clamp(i); run(); };
-    new ResizeObserver(() => { const r = w.getBoundingClientRect(); if (!r.width) return; W = r.width; Hh = r.height; T = innerWidth <= 900 ? NARROW : WIDE; w.style.setProperty('--w', `${T.h[1] * Hh * 2 / 3}px`); w.classList.add('on');
+    new ResizeObserver(() => { const r = w.getBoundingClientRect(); if (!r.width) return; W = r.width; Hh = r.height; T = fit(w, now, W, Hh); w.style.setProperty('--w', `${T.h[1] * Hh * 2 / 3}px`); w.classList.add('on');
       if (!started) { started = true; p = calm() ? 0 : -2.4; run(); } paint(); }).observe(w);
 
     let d = null, moved = false;
     w.addEventListener('pointerdown', e => { if (e.button) return; d = { x: e.clientX, to: p }; moved = false; });
     w.addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x; if (!moved && Math.abs(dx) < 7) return; if (!moved) { moved = true; w.setPointerCapture(e.pointerId); w.classList.add('drag'); }
-      p = to = clamp(d.to + dx * (T === WIDE ? 1 : -1) / (W * (T === WIDE ? .17 : .4))); paint(); tell(); });
+      p = to = clamp(d.to + dx * (T !== NARROW ? 1 : -1) / (W * (T !== NARROW ? .17 : .4))); paint(); tell(); });
     const up = () => { if (!d) return; d = null; w.classList.remove('drag'); if (moved) goTo(Math.round(to)); }; w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
     w.addEventListener('dragstart', e => e.preventDefault());
     // Every poster is a link to its film; only the end of a swipe or drag is not a press.

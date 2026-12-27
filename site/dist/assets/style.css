@@ -594,7 +594,7 @@ main.wrap:has(>.indf:first-child){padding-top:var(--sp5)} /* context bar -> sele
 .indf .seg a{scroll-snap-align:center}
 .indf .seg a:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .indf .seg a{flex:none;font:500 13.5px/1 var(--font);min-height:34px;padding:10px 13px;border-radius:999px;color:var(--fg2);text-decoration:none;white-space:nowrap}
-.indf .seg a:hover{color:var(--fg)}.indf .seg a[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.indf .seg a:hover{color:var(--fg)}.indf .seg a[aria-pressed=true]{background:var(--gold);color:var(--bg);font-weight:600}
 .indf-note{flex-basis:100%;margin:0}.indf-note:empty{display:none}.indf:has(>.indf-note:empty),.indf:has(>.indf-note.sr){margin:0}
 .ind-empty{margin:var(--sp4) 0}.indf-years{display:flex;flex-wrap:wrap;gap:6px;margin:var(--sp3) 0 0}
 .indf-years a{padding:5px 10px;border:1px solid var(--line2);border-radius:99px;font-size:var(--fs-sm);text-decoration:none;color:var(--fg2)}.indf-years a:hover{border-color:var(--accent);color:var(--fg)}

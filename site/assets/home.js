@@ -5,7 +5,7 @@
   const shelf = document.querySelector('.hm-shelf');
   if (shelf) {
     const stage = shelf.firstElementChild, tapes = [...stage.children], N = tapes.length, img = tapes.map(t => t.querySelector('img'));
-    const hero = shelf.closest('.hm-hero'), cap = hero.querySelector('.hm-now a'), say = hero.querySelector('.sr[aria-live]'), glow = hero.querySelector('.hm-glow');
+    const hero = shelf.closest('.hm-hero'), cap = hero.querySelector('.hm-now a'), say = hero.querySelector('.sr[aria-live]'), fact = hero.querySelector('.hm-fact'), glow = hero.querySelector('.hm-glow');
     const prev = hero.querySelector('.hm-prev'), next = hero.querySelector('.hm-next-y');
     const start = Math.max(0, tapes.findIndex(t => 'open' in t.dataset)), lift = tapes.map(() => 0);
     let H, ws, d, gap, W, T = start, s = still ? start : Math.max(0, start - 4), active = -1, hover = -1, tx = 0, ty = 0, mx = null, my = 0, raf = 0, prevT = 0, drag = null, moved = false;
@@ -15,6 +15,7 @@
       stage.style.setProperty('--ws', `${ws}px`); stage.style.setProperty('--d', `${d}px`); draw(); };
     const caption = (i, dir) => { const { y, t, i: ind, v } = tapes[i].dataset, card = document.createElement('span');
       for (const [tag, text] of [['small', `${y} · ${ind}`], ['b', t], ['strong', v]]) card.append(Object.assign(document.createElement(tag), { textContent: text }));
+      fact.textContent = tapes[i].dataset.f ?? ''; if (!still && fact.animate) fact.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 480, easing: 'ease-out' });
       const old = [...cap.children]; cap.href = tapes[i].href;
       if (still || !card.animate) cap.replaceChildren(card);
       else { cap.append(card); const o = { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }; card.animate([{ transform: `translateY(${dir * 105}%)` }, { transform: 'none' }], o);
@@ -38,7 +39,7 @@
       draw(); raf = busy || drag ? requestAnimationFrame(tick) : 0; };
     const go = () => { if (!raf) { prevT = performance.now(); raf = requestAnimationFrame(tick); } };
     const to = (i, focus) => { T = clamp(i); go(); if (focus) { tapes.forEach((t, k) => { t.tabIndex = k === T ? 0 : -1; }); tapes[T].style.visibility = ''; tapes[T].focus({ preventScroll: true }); } };
-    const step = by => { to(Math.round(T) + by); const { y, t, v } = tapes[T].dataset; say.textContent = `${y}: ${t}, ${v}`; };
+    const step = by => { to(Math.round(T) + by); const { y, t, v, f } = tapes[T].dataset; say.textContent = `${y}: ${t}, ${v}${f ? `. ${f}` : ''}`; };
     prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
     shelf.addEventListener('keydown', e => { const j = { ArrowLeft: Math.round(T) - 1, ArrowRight: Math.round(T) + 1, Home: 0, End: N - 1 }[e.key]; if (j === undefined) return; e.preventDefault(); to(j, true); });
     // The film facing out opens its page; any other film turns to face first.
@@ -67,5 +68,7 @@
   stop(bars.at(-1));
   chart.addEventListener('focusin', e => { const a = e.target.closest('a[data-y]'); if (a) stop(a); });
   chart.addEventListener('keydown', e => { const i = bars.indexOf(e.target), j = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: bars.length - 1 }[e.key]; if (i < 0 || j === undefined) return; e.preventDefault(); bars[Math.max(0, Math.min(bars.length - 1, j))].focus(); });
-  box.scrollLeft = box.scrollWidth; // narrow screens start at the latest years
+  // Narrow screens start at the latest years, on a whole bar: a bar cut in half behind the axis reads as a broken chart.
+  const lis = [...chart.querySelectorAll('li')], edge = li => li.getBoundingClientRect().left - box.getBoundingClientRect().left + box.scrollLeft;
+  const max = box.scrollWidth - box.clientWidth; if (max > 0) { const xs = lis.map(edge), x = xs.find(v => v >= max - 1); box.scrollLeft = max; if (x > max) { chart.style.paddingRight = `${parseFloat(getComputedStyle(chart).paddingRight) + x - max}px`; box.scrollLeft = x; } }
 })();

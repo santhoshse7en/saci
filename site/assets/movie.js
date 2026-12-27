@@ -1,6 +1,7 @@
 // One movie page for every film: SACI Tamil pages and list-record pages (pipeline/12_site.mjs, loaded with node:vm)
 // and catalogue pages (site/assets/catalog.js, in the browser). Same sections in the same order everywhere. A section
-// with no data keeps its place with an empty body; a field with no value stays blank. No placeholder text, ever.
+// with no data keeps its place with an empty body, except the ranking: a film outside it has no ranking section.
+// A field with no value has no row; the box office names its missing figures in one line. No other placeholder text.
 // Callers pass a model of plain values; strings ending in `Html` (and box/details values) are trusted markup.
 (g => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -12,7 +13,7 @@
   const FUN = ['funfacts', 'Behind the scenes', 'Fun facts'], FUN_AFTER = 'accolades';
   // What the team brought in (lib/decisionpage.mjs): only on researched films with earlier verdicts to read, after the ranking.
   const GOING = ['going-in', 'Decision intelligence', 'What the team brought in'], GOING_AFTER = 'ranking';
-  // Fixed field rows: every film shows the same labels in the same order.
+  // Field rows: every film shows its labels in the same order, and only those with a value.
   const BOX = ['Worldwide gross', 'Budget', 'India gross', 'Overseas gross', 'Opening day (worldwide)'];
   const BOX_SUB = { 'India gross': ['Tamil Nadu gross'] }; // shown only with data, under the figure it is part of
   const boxLabels = (box = {}) => BOX.flatMap(k => [k, ...(BOX_SUB[k] ?? []).filter(x => box[x] != null && box[x] !== '')]);
@@ -20,8 +21,10 @@
   const CREW = ['Director', 'Writer', 'Producer', 'Music', 'Cinematography', 'Editing'];
   const initials = n => esc(String(n ?? '?').split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?');
   const sec = (id, eyebrow, h, body, sub) => `<section class="pf-sec mv-sec${body ? '' : ' mv-empty'}" id="${id}" aria-labelledby="${id}-h"><div class="pf-hd"><div><p class="eyebrow">${eyebrow}</p><h2 id="${id}-h">${h}</h2></div>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${body || ''}</section>`;
-  // Label rows; extra labels the caller has data for follow the fixed ones. Values are markup; missing = empty cell.
-  const kv = (labels, vals = {}, text) => `<table class="kv mv-kv"><tbody>${[...labels, ...Object.keys(vals).filter(k => !labels.includes(k))].map(k => `<tr><th scope="row">${k}</th><td>${text ? esc(vals[k] ?? '') : vals[k] ?? ''}</td></tr>`).join('')}</tbody></table>`;
+  // Label rows; extra labels the caller has data for follow the fixed ones. Values are markup; a missing value has no row.
+  const has = v => v != null && v !== '';
+  const kv = (labels, vals = {}, text) => { const l = [...labels, ...Object.keys(vals).filter(k => !labels.includes(k))].filter(k => has(vals[k]));
+    return l.length ? `<table class="kv mv-kv"><tbody>${l.map(k => `<tr><th scope="row">${k}</th><td>${text ? esc(vals[k]) : vals[k]}</td></tr>`).join('')}</tbody></table>` : ''; };
   // ISO codes to English names (TMDB gives 'hi', 'IN'); an unknown code is shown as given.
   const names = type => { let d = null; try { d = new Intl.DisplayNames(['en'], { type }); } catch {} return c => { try { return (c && d?.of(c)) || c || ''; } catch { return c; } }; };
   const lang = names('language'), country = names('region');
@@ -59,7 +62,9 @@
     ['Budget', 'The reported production cost. It usually excludes marketing.'],
     ['Gross ÷ budget', 'Reported gross divided by reported budget. It compares two published figures and does not measure profit.']];
   const evidence = e => !e?.n ? '' : `<p class="small muted mv-ev">${e.verified ? `${e.verified} of ${e.n} figures are editor-checked; the rest are from cited published sources.` : 'Figures are from cited published sources and are not yet editor-checked.'}${e.disputed?.length ? ` Sources disagree on ${esc(list(e.disputed.map(x => x.toLowerCase())))}; the conservative figure is shown.` : ''}${e.ranges ? ' Where sources give a range, the low end is shown with the range beside it.' : ''}</p>`;
-  const boxBody = m => kv(boxLabels(m.box), m.box) + evidence(m.ev) + (Object.values(m.box ?? {}).some(Boolean) ? `<details class="more-rows mv-defs"><summary>What these figures mean</summary><dl class="states">${DEFS.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></details>` : '') + (m.boxNote ?? '');
+  // The missing figures in one line. A film with none at all may bring its own note (boxNote) instead.
+  const noFigure = m => { const l = BOX.filter(k => !has(m.box?.[k])), low = l.map(k => k === 'India gross' ? k : k.toLowerCase()); return !l.length || (m.boxNote && l.length === BOX.length) ? '' : `<p class="small muted mv-no">No sourced figure yet: ${low.join(', ')}.</p>`; };
+  const boxBody = m => kv(boxLabels(m.box), m.box) + noFigure(m) + evidence(m.ev) + (Object.values(m.box ?? {}).some(Boolean) ? `<details class="more-rows mv-defs"><summary>What these figures mean</summary><dl class="states">${DEFS.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></details>` : '') + (m.boxNote ?? '');
   // Commercial verdict: the label plus what kind of verdict it is. A running film's label is provisional.
   const VSTAT = { confirmed: ['Confirmed', 'ok', 'An editor has checked this against a trade or press report.'], reported: ['Reported', 'src', 'Taken from cited published sources; an editor has not yet checked it.'],
     disputed: ['Disputed', 'warn', 'Sources disagree; SACI shows the conservative reading.'], provisional: ['Provisional', 'none', ''], unavailable: ['Not available', 'none', ''] };
@@ -70,7 +75,7 @@
       : v.status === 'unavailable' ? `SACI has no documented verdict for this film. ${esc(v.reason ?? '')}` : `${txt}${v.n > 1 ? ` Based on ${v.n} source reports.` : ''}`;
     return `<p class="mv-v">${v.label && v.status !== 'unavailable' ? `<span class="v v-${esc(v.label.toLowerCase().replace(/\s+/g, '-'))}">${esc(v.label)}</span> ` : ''}<span class="badge b-${cls}">${w}</span></p><p class="small muted">${why}</p>`;
   };
-  // SACI film ranking: the score in plain words, its confidence band and the film's standing; or why the film is not ranked.
+  // SACI film ranking: the score in plain words, its confidence band and the film's standing; or why a film in its scope is not ranked yet.
   const band = c => c < 0.4 ? 'low' : c < 0.7 ? 'moderate' : 'high';
   const stat = (v, l, sub) => `<div><dt>${l}</dt><dd>${v}${sub ? `<small>${sub}</small>` : ''}</dd></div>`;
   const ranking = r => {
@@ -157,13 +162,13 @@
     const own = m.ot && m.ot !== m.t ? m.ot : '', script = /[^\u0000-\u024f\u1e00-\u1eff\u2000-\u206f]/.test(own);
     const pic = m.backdrop ? `<div class="tm-bd" aria-hidden="true"><img src="${esc(m.backdrop)}" alt="" width="1280" height="720"${/\/w1280\//.test(m.backdrop) ? ` srcset="${esc(m.backdrop.replace('/w1280/', '/w780/'))} 780w, ${esc(m.backdrop)} 1280w" sizes="100vw"` : ''} decoding="async"></div>` : '';
     const vd = m.verdict, vLabel = vd?.label && vd.status !== 'unavailable' ? vd.label : '', gross = m.box?.['Worldwide gross'];
-    const key = gross || vLabel ? `<dl class="mv-key">${gross ? `<div class="mv-kg"><dt>Worldwide gross</dt><dd>${gross}</dd></div>` : ''}${vLabel ? `<div><dt>Verdict</dt><dd>${esc(vLabel)} <small>${(VSTAT[vd.status] ?? VSTAT.unavailable)[0]}</small></dd></div>` : ''}</dl>` : '';
+    const key = gross || vLabel ? `<dl class="mv-key">${gross ? `<div class="mv-kg"><dt>Worldwide gross</dt><dd>${gross}${gross.includes('class="badge') ? '' : ' <small>Reported</small>'}</dd></div>` : ''}${vLabel ? `<div><dt>Verdict</dt><dd>${esc(vLabel)} <small>${(VSTAT[vd.status] ?? VSTAT.unavailable)[0]}</small></dd></div>` : ''}</dl>` : '';
     const go = `<p class="mv-go">${tw.includes('data-yt') ? '<a class="btn btn-gold" href="#trailer">Watch the trailer</a>' : ''}<a class="btn btn-line" href="#boxoffice">Box office</a></p>`;
     const head = `${tiny ? `<div class="cs-grade" aria-hidden="true"><i style="background-image:url('${tiny}')"></i></div>` : ''}<div class="fopen cs mv-op${m.backdrop ? '' : ' mv-nb'}">${pic}<div class="head"><div class="mv-id" style="--w:${longest(m.t)};--c:${[...String(m.t)].length};--o:${own ? [...own].length : 0}">${m.crumbsHtml ?? ''}
 ${own ? `<p class="orig${script ? ' mv-sc' : ''}"${m.otLang ? ` lang="${esc(m.otLang)}"` : ''}>${esc(own)}</p>` : ''}<h1>${esc(m.t)}${m.y ? ` <span class="muted">(${m.y})</span>` : ''}</h1>
 ${(m.credits ?? []).some(([, l]) => l?.length) ? `<p class="mv-cr">${m.credits.filter(([, l]) => l?.length).map(([k, l]) => `${k} ${l.map(c => c.href ? `<a href="${esc(c.href)}">${esc(c.n)}</a>` : esc(c.n)).join(', ')}`).join(' · ')}</p>` : ''}${m.facts?.length ? `<p class="muted mv-ft">${esc(m.facts.join(' · '))}</p>` : ''}${m.aka?.length ? `<p class="muted small">Also known as ${m.aka.map(esc).join(', ')}</p>` : ''}${universe(m.uni)}${go}${m.chipsHtml ?? ''}${m.refsHtml ?? ''}</div>
 <div class="mv-side">${m.poster ? `<img class="poster" src="${esc(m.poster)}" alt="Poster of ${esc(m.t)}" width="160" height="240" decoding="async" fetchpriority="high">` : `<span class="poster ph" aria-hidden="true">${esc(String(m.t).match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? '?')}</span>`}${key}</div></div></div>`;
-    return `<div class="mv">${head}${tw}${SECTIONS.map(([id, e, h]) => { const [b, sub] = Array.isArray(parts[id]) ? parts[id] : [parts[id]]; return sec(id, e, h, b, sub) + (id === FUN_AFTER ? funFacts(m.fun) : id === GOING_AFTER && m.goingHtml ? sec(...GOING, m.goingHtml) : ''); }).join('')}
+    return `<div class="mv">${head}${tw}${SECTIONS.map(([id, e, h]) => { const [b, sub] = Array.isArray(parts[id]) ? parts[id] : [parts[id]]; return (id === 'ranking' && !m.rank ? '' : sec(id, e, h, b, sub)) + (id === FUN_AFTER ? funFacts(m.fun) : id === GOING_AFTER && m.goingHtml ? sec(...GOING, m.goingHtml) : ''); }).join('')}
 <p class="small muted mv-src">Photos, posters, synopses and credits from ${TMDB}. They describe the film and never change verdicts, box office or scores.</p></div>`;
   };
   g.SACIMovie = { SECTIONS, GOING, BOX, DETAILS, CREW, render, esc, lang, country };

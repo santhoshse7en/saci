@@ -20,7 +20,7 @@
 .hm-more{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--gold);font-weight:600;font-size:16px;text-decoration:none}.hm-more span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:color-mix(in srgb,var(--gold) 50%,transparent)}.hm-more i{font-style:normal;transition:transform .2s}
 .hm-more:hover span{text-decoration-color:currentColor}.hm-more:hover i{transform:translateX(4px)}
 .hm-h .hm-more{margin-top:10px}
-.hm small,.hm-note,.hm-src{font-size:16px;line-height:1.5;color:var(--fg2)}
+.hm small,.hm-note{font-size:16px;line-height:1.5;color:var(--fg2)}
 .hm-note{max-width:88ch}
 .hm li a:not(.hm-more){color:var(--fg)}
 .hm-po{display:block;aspect-ratio:2/3;border-radius:4px;overflow:hidden;background:var(--nonebg)}
@@ -70,7 +70,8 @@
 .hm-now a{display:grid;overflow:hidden;color:var(--fg)}.hm-now a>span{grid-area:1/1;display:block;min-width:0}
 .hm-now b{display:block;font:600 clamp(24px,2.2vw,34px)/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hm-now a:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .hm-now small{display:block}.hm-now strong{display:block;font-size:clamp(18px,1.4vw,21px);line-height:1.4;color:var(--gold);font-variant-numeric:tabular-nums}
-.hm-hero .hm-src{color:var(--fg);max-width:92ch;margin:6px auto 0;padding-bottom:14px;text-wrap:balance}
+/* Two lines are kept free, so turning the shelf never moves the page. */
+.hm-fact{display:none}.js .hm-hero .hm-fact{display:block;box-sizing:content-box;width:min(100%,58ch);min-height:3em;margin:8px auto 0;padding-bottom:14px;font:500 clamp(17px,1.25vw,20px)/1.5 var(--serif);color:var(--fg);text-wrap:balance}
 
 .hm-stats ul{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;gap:28px}
 .hm-stats a{display:block;color:var(--fg)}.hm-stats b{display:block;font:600 clamp(28px,2.8vw,46px)/1.1 var(--serif);transition:color .2s}.hm-stats a:hover b{color:var(--gold)}
@@ -193,10 +194,10 @@
 .hm-hero{--H:clamp(210px,36svh,320px)}
 .full .hero2.hm-hero{min-height:0;padding-top:calc(var(--hdr) + 16px)}.full .hero2.hm-hero h1{font-size:clamp(36px,11vw,46px)}.hm-hero h1 em{display:block}
 .hm-hero .search input{min-height:54px;padding:0 18px 0 50px;font-size:17px}.hm-hero .search .si{left:18px}.hm-hero .search .kbd{display:none}
-.live .hm-now{grid-template-columns:48px minmax(0,1fr) 48px;gap:8px}.hm-now b{display:grid;align-items:center;height:2.3em;font-size:21px;line-height:1.15;white-space:normal;text-wrap:balance}.hm-hero .hm-src{text-wrap:pretty}
+.live .hm-now{grid-template-columns:48px minmax(0,1fr) 48px;gap:8px}.hm-now b{display:grid;align-items:center;height:2.3em;font-size:21px;line-height:1.15;white-space:normal;text-wrap:balance}.js .hm-hero .hm-fact{min-height:6em}
 .hm-stats ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px}
 .hm-read{min-height:3.4em}.hm-read b{display:block;margin-bottom:6px}
-.hm-scroll{overflow-x:auto;padding-bottom:16px;margin-right:calc(-1*var(--gutter));scrollbar-width:thin}.hm-plot{--ph:230px;padding-left:58px}.hm-w{width:760px}.hm-span{margin-right:var(--gutter)}.hm-plot ol{padding-right:var(--gutter)}
+.hm-scroll{overflow-x:auto;padding-bottom:16px;margin-right:calc(-1*var(--gutter));scrollbar-width:none}.hm-scroll::-webkit-scrollbar{display:none}.hm-plot{--ph:230px;padding-left:58px}.hm-w{width:760px}.hm-span{margin-right:var(--gutter);text-align:right}.hm-plot ol{padding-right:var(--gutter)}
 .hm-bs{grid-template-columns:minmax(0,1fr);gap:48px}.hm-no1{aspect-ratio:1/1.08}
 .hm-ix li{grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;padding:18px 0}.hm-in{font-size:28px}.hm-ic{grid-row:1;grid-column:2;font-size:16px}.hm-il{grid-row:2;grid-column:1/-1}.hm-if{grid-template-columns:52px minmax(0,1fr) auto;gap:14px}.hm-cine{padding-top:44px}.hm-if .hm-po{width:44px}
 .hm-jump{margin-inline:calc(-1*var(--gutter));padding-inline:var(--gutter)}

@@ -9,7 +9,7 @@
   // ---------- mobile menu ----------
   const top = $('.top'), menuBtns = $$('.top .navt'), srt = $('.srt'), hs = $('#hsrch');
   const setSearch = open => { if (!hs || hs.hidden === !open) return; if (open) hs.style.setProperty('--sw', `${srt.offsetWidth}px`); hs.hidden = !open; srt.setAttribute('aria-expanded', String(open)); if (open) { setMenu(false); requestAnimationFrame(() => $('input', hs).focus()); } };
-  const setMenu = open => { top?.classList.toggle('open', open); menuBtns.forEach(b => b.setAttribute('aria-expanded', String(open))); };
+  const setMenu = open => { top?.classList.toggle('open', open); menuBtns.forEach(b => { b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', open ? 'Close menu' : 'Menu'); }); };
   $('.navt')?.addEventListener('click', () => { setSearch(false); setMenu(!top.classList.contains('open')); });
   srt?.addEventListener('click', () => setSearch(hs.hidden));
   // One search at a time: while the page's own search is on screen (home, 404, Releases), the header one steps aside; it comes
@@ -65,8 +65,13 @@
   const norm = s => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9஀-௿]+/g, ' ').trim();
   // Spelling variants of transliterated names differ mostly in doubled letters (Baahubali, Bahubali): fold them to one. Digits stay.
   const fold = s => s.replace(/([a-z])\1+/g, '$1');
-  // 2 = every word as typed, 1 = every word once folded (a word folded below 3 letters must match as typed), 0 = no match.
-  const matchLevel = (text, folded, words) => words.every(w => text.includes(w)) ? 2 : words.every(w => { const v = fold(w); return v.length < 3 ? text.includes(w) : folded.includes(v); }) ? 1 : 0;
+  // Folded and without spaces, so "shahrukh" finds "Shah Rukh Khan": five letters or more, starting where a word starts.
+  const joined = (text, words) => { const j = fold(words.join('')); return j.length > 4 && fold(text.replace(/ /g, '')).includes(j) && text.split(' ').some((w, i, a) => fold(a.slice(i).join('')).startsWith(j)); };
+  // The initials of a name of three words or more ("srk", "ddlj").
+  const initials = (text, words) => words.length === 1 && words[0].length > 2 && text.split(' ').map(w => w[0]).join('') === words[0];
+  // 2 = every word as typed, 1 = every word once folded (a word folded below 3 letters must match as typed) or joined, 0.5 = initials, 0 = no match.
+  const matchLevel = (text, folded, words) => words.every(w => text.includes(w)) ? 2 : words.every(w => { const v = fold(w); return v.length < 3 ? text.includes(w) : folded.includes(v); }) || joined(text, words) ? 1 : initials(text, words) ? 0.5 : 0;
+  window.SACImatch = (name, q) => { const t = norm(name), words = norm(q).split(' ').filter(Boolean); return words.length ? matchLevel(t, fold(t), words) : 2; }; // also the Compare picker
   let idx = null;
   const load = () => idx || (idx = fetch('/data/search.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { idx = null; throw e; }).then(rows => rows.map(r => ({ k: r[0], n: r[1], y: r[2], u: r[3], l: r[5] ?? (r[0] === 'f' ? 'Film' : ''), t: norm(`${r[1]} ${r[4] ?? ''}`), nt: norm(r[1]) })).map(r => ({ ...r, ft: fold(r.t) }))));
   const mark = (name, words) => { // highlight matched words in the display name, safely

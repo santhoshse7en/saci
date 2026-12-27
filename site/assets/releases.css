@@ -35,6 +35,7 @@
 .rl-now p{margin:0;color:#e6d9cd}.rl-now p b{display:block;font:600 clamp(48px,4.8vw,84px)/.95 var(--serif);letter-spacing:-.03em;color:#f0c46b;font-variant-numeric:lining-nums tabular-nums}
 .rl-now .ct{display:block;margin-top:6px;font-size:17px;color:#fff}.rl-now .cap{margin-top:4px;font-size:16px;line-height:1.4}
 .rl-now .go{display:inline-flex;align-items:center;min-height:44px;color:#f0c46b;font-weight:600;font-size:16px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+@media (min-width:901px){.rl-now .cap{min-height:4.2em}} /* room for three lines, so the posters above never have to move */
 .rl-now.cut b,.rl-now.cut .ct,.rl-now.cut .cap{animation:rl-cut .45s cubic-bezier(.2,.8,.2,1)}@keyframes rl-cut{from{opacity:0;transform:translateY(14px)}}
 .rl-scrub{position:relative;display:flex;gap:2px;list-style:none;margin:18px 0 0;padding:0}.rl-scrub li{flex:1 1 0;min-width:0}
 .rl-scrub a{display:flex;flex-direction:column;justify-content:flex-end;height:92px;padding:0 0 4px;color:#e6d9cd;text-decoration:none;font-size:14px;line-height:1.35;font-variant-numeric:tabular-nums}
