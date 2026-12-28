@@ -280,8 +280,8 @@ ${calc(r)}
 
   // ---------- tooltips ----------
   const tip = $('#ss-tip');
-  // Fixed like the site-wide chart tooltip (style.css .tip.fx): above the dot, flipped below it under the sticky header, kept inside the window.
-  tip.classList.add('fx');
+  // Fixed like the site-wide chart tooltip (style.css .tip-fixed): above the dot, flipped below it under the sticky header, kept inside the window.
+  tip.classList.add('tip-fixed');
   const showTip = el => { const b = el.getBoundingClientRect(); tip.innerHTML = el.dataset.tip; tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight, below = b.top - h - 14 < 72;
     tip.classList.toggle('below', below); tip.style.left = `${Math.min(Math.max(b.left + b.width / 2, w / 2 + 8), innerWidth - w / 2 - 8)}px`; tip.style.top = `${below ? b.bottom + 8 : b.top}px`; };
   addEventListener('scroll', () => { tip.hidden = true; }, { passive: true });

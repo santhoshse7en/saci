@@ -8,19 +8,10 @@
 
   // ---------- mobile menu ----------
   const top = $('.top'), menuBtns = $$('.top .navt'), srt = $('.srt'), hs = $('#hsrch');
-  const setSearch = open => { if (!hs || hs.hidden === !open) return; if (open) hs.style.setProperty('--sw', `${srt.offsetWidth}px`); hs.hidden = !open; srt.setAttribute('aria-expanded', String(open)); if (open) { setMenu(false); requestAnimationFrame(() => $('input', hs).focus()); } };
+  const setSearch = open => { if (!hs || hs.hidden === !open) return; srt.setAttribute('aria-expanded', String(open)); if (open) hs.style.setProperty('--sw', `${srt.offsetWidth}px`); hs.hidden = !open; if (open) { setMenu(false); requestAnimationFrame(() => $('input', hs).focus()); } };
   const setMenu = open => { top?.classList.toggle('open', open); menuBtns.forEach(b => { b.setAttribute('aria-expanded', String(open)); b.setAttribute('aria-label', open ? 'Close menu' : 'Menu'); }); };
   $('.navt')?.addEventListener('click', () => { setSearch(false); setMenu(!top.classList.contains('open')); });
   srt?.addEventListener('click', () => setSearch(hs.hidden));
-  // One search at a time: while the page's own search is on screen (home, 404, Releases), the header one steps aside; it comes
-  // back once that has scrolled away (html.hsoff; the same list is in full.css). Other scoped searches do not count.
-  const BIG = '.hs:not([data-kinds],[data-plain]),.rl-find,.rl-more .hs', seen = new Set();
-  const bigIO = srt && new IntersectionObserver(es => {
-    es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target));
-    document.documentElement.classList.toggle('hsoff', !seen.size); if (seen.size) setSearch(false);
-  }, { rootMargin: `-${top.offsetHeight}px 0px 0px` });
-  const watchBig = root => { if (bigIO) $$(BIG, root).forEach(b => bigIO.observe(b)); }; // also for industry blocks loaded later
-  watchBig(document);
   // Escape on an empty box closes it (capture: the box keeps its own Escape to itself). On wide screens the box takes the
   // button's place (full.css), so leaving it empty or clicking elsewhere puts the button back.
   const wide = matchMedia('(min-width:1001px)');
@@ -29,10 +20,8 @@
   document.addEventListener('click', e => { if (wide.matches && hs && !hs.hidden && !e.target.closest('.hsrch, .srt')) setSearch(false); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && top?.classList.contains('open')) { setMenu(false); $('.navt')?.focus(); }
-    // "/" focuses the page's own search box, or the header one once that has scrolled away, unless typing in a field.
-    if (e.key === '/' && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName ?? '')) {
-      const own = [...seen][0] ?? ($(BIG) ? null : $('.hs')); e.preventDefault(); if (own) $('input:not([type=hidden])', own).focus(); else setSearch(true);
-    }
+    // "/" opens the header search on every page, unless typing in a field.
+    if (e.key === '/' && hs && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName ?? '')) { e.preventDefault(); if (hs.hidden) setSearch(true); else $('input', hs).focus(); }
   });
   $$('#menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
 
@@ -197,11 +186,11 @@
   });
   initTabs(document);
   // An industry block loaded on demand (ranking pages) gets the same table and tab behaviour.
-  window.SACIinit = root => { initTables(root); initTabs(root); initDnav(root); initSearch(root); watchBig(root); };
+  window.SACIinit = root => { initTables(root); initTabs(root); initDnav(root); initSearch(root); };
 
   // One fixed tooltip for every chart: centred above the point, flipped below near the top, kept inside the window.
   let sharedTip;
-  const chartTip = () => { if (!sharedTip) { sharedTip = document.createElement('div'); sharedTip.className = 'tip fx'; sharedTip.hidden = true; sharedTip.setAttribute('aria-hidden', 'true'); document.body.append(sharedTip); } return sharedTip; };
+  const chartTip = () => { if (!sharedTip) { sharedTip = document.createElement('div'); sharedTip.className = 'tip tip-fixed'; sharedTip.hidden = true; sharedTip.setAttribute('aria-hidden', 'true'); document.body.append(sharedTip); } return sharedTip; };
   const placeTip = (tip, x, y) => {
     tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight, top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 64) + 8;
     const below = y - h - 14 < top; tip.classList.toggle('below', below);

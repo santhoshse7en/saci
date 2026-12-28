@@ -27,7 +27,7 @@
   const names = JSON.parse(document.querySelector('[data-films-names]').dataset.filmsNames);
   const slug = s => String(s ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, ''); // as lib/routes.mjs slugify
   const H = { names, img: (p, s) => `https://image.tmdb.org/t/p/${s}${p}`, hrefOf: r => BASE + (r[5] ?? `/${'movie'}/${[slug(r[1]), r[0]].filter(Boolean).join('-')}`) };
-  const q = $('fx-q'), sortEl = $('fx-sort'), pg = $('fx-pg'), chips = $('fx-chips'), countEl = $('fx-n'), hint = $('fx-hint'), more = document.querySelector('.fx-fb'), gind = $('gind');
+  const q = $('fx-q'), sortEl = $('fx-sort'), pg = $('fx-pg'), chips = $('fx-chips'), countEl = $('fx-n'), more = document.querySelector('.fx-fb'), gind = $('gind');
   const KEYS = ['q', 'from', 'to', 'box', 'verdict', 'lang', 'genre', 'st', 'dir', 'co'], field = k => k === 'q' ? q : form.elements[k];
   const ind = () => gind?.querySelector('[aria-pressed=true]')?.dataset.v ?? 'all';
   const S = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
@@ -45,7 +45,6 @@
   const what = () => ({ '': 'released film', upcoming: 'upcoming film', all: 'film' })[val('st')] ?? 'film';
   const draw = d => { last = d; out.classList.remove('fx-wait'); out.removeAttribute('aria-busy');
     const t = `${num(d.total)} ${what()}${d.total === 1 ? '' : 's'}`; countEl.textContent = d.pages > 1 ? `${t}, showing ${num((d.page - 1) * d.per + 1)}–${num((d.page - 1) * d.per + d.rows.length)}` : t;
-    hint.textContent = val('q') ? `${d.total ? t : 'No matches'}` : '';
     out.innerHTML = d.rows.length ? (view === 'table' ? table(d.rows, H, sortEl.value) : grid(d.rows, H))
       : `<div class="fx-empty"><h3>${val('q') ? `No film titled “${esc(val('q'))}” here` : 'No films match these filters'}</h3><p class="muted">${val('q') ? 'Check the spelling, try part of the title, or remove a filter.' : 'Remove a filter or widen the years to see more.'}${!val('st') ? ' Announced films are under Release status, Upcoming.' : ''}</p><button type="button" class="btn btn-soft" data-x="*">Reset all</button></div>`;
     pg.innerHTML = pager(d); };
@@ -58,7 +57,7 @@
       if (!d) { const r = await fetch(`/data/cat/list?${u}`, { signal: my.signal }); if (!r.ok) throw new Error(r.status); d = await r.json(); try { sessionStorage.setItem('saci-films', JSON.stringify({ k: key, d })); } catch {} }
       clearTimeout(slow); if (my !== ctl) return; page = d.page; shown = key; draw(d);
       if (focus) { $('find').scrollIntoView(); $('fx-h').focus({ preventScroll: true }); }
-    } catch (e) { clearTimeout(slow); if (e.name === 'AbortError' || my !== ctl) return; out.classList.remove('fx-wait'); out.removeAttribute('aria-busy'); countEl.textContent = 'Films could not be loaded'; hint.textContent = ''; pg.innerHTML = '';
+    } catch (e) { clearTimeout(slow); if (e.name === 'AbortError' || my !== ctl) return; out.classList.remove('fx-wait'); out.removeAttribute('aria-busy'); countEl.textContent = 'Films could not be loaded'; pg.innerHTML = '';
       out.innerHTML = `<div class="fx-empty" role="alert"><h3>The film list could not be loaded</h3><p class="muted">${e.message === '429' ? 'Too many requests in a short time. Wait a minute, then try again.' : 'Check your connection and try again.'} Films by year are also on <a href="${BASE}/${'releases'}">Releases</a>.</p><button type="button" class="btn btn-soft" data-retry>Try again</button></div>`; }
   };
   let timer = 0; const soon = (ms = 0) => { clearTimeout(timer); page = 1; timer = setTimeout(load, ms); };
@@ -67,7 +66,7 @@
 
   form.addEventListener('submit', e => { e.preventDefault(); soon(); $('find').scrollIntoView({ block: 'start' }); });
   q.addEventListener('input', () => soon(280)); q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); soon(); $('find').scrollIntoView({ block: 'start' }); } });
-  form.addEventListener('input', e => soon(e.target.tagName === 'SELECT' ? 0 : 400));
+  form.addEventListener('input', e => { if (e.target !== q && e.target !== sortEl) soon(e.target.tagName === 'SELECT' ? 0 : 400); });
   sortEl.addEventListener('change', () => soon());
   more.addEventListener('click', () => { const o = more.getAttribute('aria-expanded') !== 'true'; more.setAttribute('aria-expanded', String(o)); form.classList.toggle('open', o); });
   document.querySelector('.fx-view').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b || b.dataset.view === view) return; setView(b.dataset.view); last ? draw(last) : load(); });

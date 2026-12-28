@@ -19,18 +19,13 @@
 .ac-body .ac-t td{padding-block:32px;color:var(--fg2);font-size:16px;white-space:normal}
 
 /* /actors */
-.full .hero2.ac-hub{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0;padding:var(--hdr) 0 0;border:0;border-radius:0;overflow:hidden;background:#0f0c0b;min-height:min(100svh,1080px)}
-.full .hero2.ac-hub::after{display:none}
-.full .hero2.ac-hub>*{width:100%;max-width:none;margin:0}
-.ac-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 32px;padding:clamp(20px,4svh,44px) max(var(--gutter),calc(50% - var(--maxw)/2 + var(--gutter))) clamp(18px,3svh,32px)}
-.full .ac-top h1{margin:0;font:600 clamp(26px,2.5vw,40px)/1.15 var(--serif);letter-spacing:-.01em;color:var(--fg)}
-.ac-top p{margin:0;font-size:16px;color:var(--fg2)}
-.ac-ps{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:2px;margin:0;padding:0;list-style:none}
+.ac-hub{margin:calc(-1*var(--sp4)) calc(50% - 50vw) 0} /* the panels run edge to edge under the industry bar */
+.ac-ps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:2px;margin:0;padding:0;list-style:none}
 .ac-p{position:relative;isolation:isolate;display:grid;align-items:end;min-height:min(46svh,460px);overflow:hidden;background:#1a1513}
 .ac-p>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:var(--x,50%) 22%;filter:saturate(.75) brightness(.9);transition:filter .5s,scale .9s cubic-bezier(.22,1,.36,1)}
 .ac-p::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0f0c0b 2%,rgba(15,12,11,.72) 34%,rgba(15,12,11,.1) 72%)}
 .ac-p>div{padding:clamp(24px,3.4vw,56px) max(var(--gutter),clamp(20px,3.4vw,56px))}
-.full .ac-p h2{margin:0;font:600 clamp(40px,4.6vw,84px)/.98 var(--serif);letter-spacing:-.03em;text-wrap:balance}
+.full .ac-p h2{margin:0}
 .ac-p h2 a{color:#fff;text-decoration:none}.ac-p h2 a::after{content:"";position:absolute;inset:0}
 .ac-l{max-width:40ch;margin:16px 0 0;font-size:17px;line-height:1.5;color:var(--fg2)}.ac-l b{color:var(--gold);font-weight:600}
 .ac-p .af-still{position:relative;width:fit-content}

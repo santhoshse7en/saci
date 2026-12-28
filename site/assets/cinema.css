@@ -388,16 +388,13 @@ html.cine{--bg:#0f0c0b;--bg2:#141010;--card:#1a1513;--raise:#221b18;--line:#2f26
 .soft :is(.hm-new,.rl-ys li:not(.pad)){--pf:repeating-linear-gradient(90deg,transparent 0 5px,#5d4d42 5px 12px,transparent 12px 17px)}
 .soft main .card{padding:clamp(22px,2.2vw,34px) 0 0;border:0;border-top:1px solid var(--line2);border-radius:0;background:none;box-shadow:none}
 .soft main .ind-empty.card{padding-bottom:clamp(40px,6vw,96px)}.soft .ind-empty-h{font:600 clamp(28px,3.4vw,52px)/1.05 var(--serif);letter-spacing:-.025em;text-wrap:balance}
-.soft .si-h,.soft .home.hub>.card h2,.soft .di-q h2{font:600 clamp(26px,2.9vw,46px)/1.06 var(--serif);letter-spacing:-.022em;text-wrap:balance}
-.soft :is(.ar-sec>.si-h,.ar-top .si-h,.ar-sec .hd .si-h){font-size:clamp(32px,3.6vw,60px)}
+.soft :is(.si-h,.fx-top h2,.fx-in h2,.ac-p h2),.soft :is(.hm-h,.hm-f,.rl-h) h2,.soft .home.hub>.card h2,.soft .di-q h2,.soft :is(.cp-g,.cp-ctx) h3{font:600 clamp(32px,3vw,44px)/1.08 var(--serif);letter-spacing:-.022em;text-wrap:balance} /* every main section title */
 .soft .si-c .si-h,.soft .si-c h3,.soft .ar-box .ar-box .si-h{font-size:clamp(20px,1.7vw,26px);line-height:1.2;letter-spacing:-.01em}
 .soft .si-ind>:is(.si-sec,.ar-sec),.soft .home.hub>.card+.card,.soft .di-q{margin-top:clamp(56px,6.4vw,104px)}
 .soft main .tw{border-inline:0;border-radius:0;background:none}
 
 /* directors and studios: the opening line-up steps up once, then stays put */
-.soft .hero2:is(.dr-hero,.st-hero) h1{font-size:clamp(38px,4.4vw,76px);line-height:1;letter-spacing:-.03em}
-.soft .hero2:is(.dr-hero,.st-hero) .ar-stats dd,.soft .rc-hero .ar-stats dd{font:600 clamp(28px,2.5vw,42px)/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
-.soft .hero2:is(.dr-hero,.st-hero,.ar-hero) h1 em,.soft .hero2:is(.dr-hero,.st-hero) h1 em span{font-style:italic}.soft .dr-sc{font-family:var(--serif);font-weight:600;letter-spacing:-.015em}
+.soft .dr-sc{font-family:var(--serif);font-weight:600;letter-spacing:-.015em}
 .soft .dr-cap{font:500 13.5px/1.4 var(--font);letter-spacing:0;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){
 .soft:not(.cut) .dr-cast>li:nth-child(-n+4),.soft:not(.cut) .st-f1{animation:cast-up .55s var(--ease) backwards}
@@ -407,7 +404,6 @@ html.cine{--bg:#0f0c0b;--bg2:#141010;--card:#1a1513;--raise:#221b18;--line:#2f26
 /* records and the film archive */
 .soft :is(.rc-tv,.rc-cv){font-family:var(--serif);font-weight:600;font-variant-numeric:lining-nums tabular-nums}
 .soft .rc-sec{margin-top:clamp(64px,7vw,112px)}.soft .rc-ta .rc-po{border-radius:4px}
-.soft .fx-hero h1{font-size:clamp(38px,4.4vw,76px);line-height:1;letter-spacing:-.03em}
 
 /* industry pages */
 .soft .hub-lead,.soft .ai-boards{gap:32px clamp(28px,3.4vw,64px)}
@@ -458,4 +454,36 @@ html.cine{--bg:#0f0c0b;--bg2:#141010;--card:#1a1513;--raise:#221b18;--line:#2f26
 .soft main :is(.kc,.tier){border-width:1px 0 0;border-color:var(--line2);border-radius:0;background:none;box-shadow:none;padding-inline:0}
 .soft main .insight{border-width:0 0 0 2px;border-color:var(--gold);border-radius:0;background:none}
 .soft :is(.fx,.fx-in){padding:clamp(22px,2.2vw,34px) 0 0;border-width:1px 0 0;border-color:var(--line2);border-radius:0;background:none;box-shadow:none}
-.soft :is(.fx,.fx-in) h2{font:600 clamp(24px,2.4vw,38px)/1.1 var(--serif);letter-spacing:-.02em}
+
+/* ==== main pages: Home, Films, Actors, Directors, Studios, Records, Releases, Compare ====
+   One opening (pipeline/lib/pagehero.mjs), one numbers style, one filter row, gold for whatever is picked. A page file
+   places its own picture and nothing else. Frame and height of the opening: full.css. */
+.soft .phero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,2.6vw,40px) clamp(32px,4vw,72px);align-items:end;text-align:left}
+.soft .phero-wide{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto}
+.soft .phero .phero-copy{min-width:0;align-self:end;padding:0}
+.soft .phero .eyebrow{margin:0}
+.soft .hero2.phero :is(h1,.hx){display:block;margin:12px 0 16px;font:600 clamp(40px,4.6vw,76px)/1 var(--serif);letter-spacing:-.03em;color:var(--fg);text-wrap:balance}
+.soft .hero2.phero :is(h1,.hx) em{font-style:italic;font-weight:500;color:var(--gold)}.soft .hero2.phero :is(h1,.hx) em *{font-style:inherit}
+.soft .phero .lede{max-width:60ch;margin:0;font-size:clamp(16px,1.2vw,18.5px);line-height:1.55;color:#e6d9cd;text-wrap:pretty}
+.soft .phero .nums{margin:22px 0 0}.soft .phero .ctas{margin:24px 0 0}
+.nums{display:flex;flex-wrap:wrap;gap:16px clamp(24px,2.6vw,44px);margin:22px 0 0}
+.nums>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:6px}
+.nums dd{margin:0;font:600 clamp(28px,2.5vw,42px)/1 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums;color:var(--fg)}
+.nums dt{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.35;color:var(--muted)}
+.nums dd a{color:inherit}.nums dd a:hover{color:var(--gold);text-decoration:none}
+@media (max-width:1000px){.soft .phero{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;align-content:end}}
+@media (max-width:600px){.soft .phero .ctas{margin-top:20px}.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}}
+
+/* filter row above a list; its behaviour stays with the page */
+.ar-tools{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--sp3);margin-top:var(--sp5)}
+.ar-tools input,.ar-tools select{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line2);border-radius:var(--r2);background:var(--card);color:var(--fg);font:inherit;font-size:16px}
+.ar-tools input:focus,.ar-tools select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
+.ar-tools label>span:not(.sr){display:block;margin-bottom:4px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.ar-q{position:relative;flex:1 1 220px;max-width:340px}.ar-tools .ar-q input{padding-left:40px}.ar-q .si{position:absolute;left:13px;bottom:13px;color:var(--muted);pointer-events:none}
+.ar-fs{display:flex;flex-wrap:wrap;gap:var(--sp3)}.ar-fs label{width:148px}.ar-sort{width:176px;margin-left:auto}.ar-ft{display:none}
+.ar-chips{display:flex;flex-wrap:wrap;gap:var(--sp2)}
+.ar-chips button{min-height:32px;padding:4px 12px;border:1px solid var(--line2);border-radius:99px;background:none;color:var(--fg2);font:500 13px/1.3 var(--font);cursor:pointer}
+.ar-chips button:hover{border-color:var(--gold);color:var(--fg)}.ar-chips .ar-clr{border-color:transparent;color:var(--accent)}
+@media (max-width:1100px){.ar-sort{margin-left:0}}
+@media (max-width:900px){.ar-ft{display:inline-flex}.ar-q{max-width:none}.ar-fs{display:none;order:3;width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.ar-tools.open .ar-fs{display:grid}.ar-fs label{width:auto}.ar-sort{order:2;flex:1 1 100%;width:auto}}
+.soft .seg button:is([aria-pressed=true],[aria-selected=true]){background:var(--gold);color:var(--bg);font-weight:600}
