@@ -494,6 +494,7 @@ html:has(.dnav){scroll-padding-top:calc(var(--stk) + 72px)}
 .fbase p{margin:0;max-width:110ch}.fbase .fcopy{flex:none}
 
 /* responsive */
+@media (min-width:1001px) and (max-width:1240px){.brand .bname{display:none}} /* the menu needs its room */
 @media (max-width:1160px){nav[aria-label=Main] a{padding:8px 8px;font-size:14.5px}}
 @media (max-width:1000px){
 .js .ib{display:grid}.js .srt{margin-left:auto}

@@ -32,7 +32,9 @@
 .ar-jump{display:flex;gap:var(--sp5);margin-top:var(--sp4);overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
 .ar-jump a{flex:none;padding:12px 0;font-size:14.5px;font-weight:600;color:var(--fg2)}.ar-jump a:hover{color:var(--gold);text-decoration:none}
 .ar-jump a:focus-visible{outline-offset:-2px}
-.ar-jump+.ar-sec{margin-top:var(--sp6)}
+.ar-jump+.ar-sec,.si-ind>.ar-sec:first-child{margin-top:var(--sp6)}
+.ar-note{max-width:76ch;margin:var(--sp4) 0;font-size:15px;color:var(--fg2)}.ar-note a{text-decoration:underline;text-underline-offset:3px}
+.ar-asof{margin-top:var(--gap);padding-top:var(--sp4);border-top:1px solid var(--line)}
 
 /* ranking: tools */
 .ar-tools{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--sp3);margin-top:var(--sp5)}
