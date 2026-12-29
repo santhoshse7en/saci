@@ -106,6 +106,7 @@
       render(none);
     });
     q.addEventListener('keydown', e => {
+      if (e.isComposing || e.keyCode === 229) return; // the key belongs to the input method (Tamil, Hindi…): it confirms or edits a half-typed word
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!items.length) return; e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; render(); }
       else if (e.key === 'Enter' && items.length) { e.preventDefault(); location.href = items[Math.max(sel, 0)].u; }
       else if (e.key === 'Escape') { e.stopPropagation(); if (items.length || !out.hidden) { items = []; render(); } else q.blur(); }

@@ -88,6 +88,7 @@
     inp.addEventListener('input', () => open(inp.value));
     inp.addEventListener('blur', shut);
     inp.addEventListener('keydown', e => {
+      if (e.isComposing || e.keyCode === 229) return; // the key belongs to the input method (Tamil, Hindi…): it confirms or edits a half-typed word
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (ul.hidden) open(''); else if (hits.length) mark((at + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length); }
       else if (e.key === 'Enter' && !ul.hidden) { e.preventDefault(); pick(at); }
       else if (e.key === 'Escape' && !ul.hidden) { e.preventDefault(); shut(); inp.select(); }
