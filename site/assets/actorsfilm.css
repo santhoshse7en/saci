@@ -6,13 +6,13 @@
 min-height:calc(min(100vh,1080px) - 57px);min-height:calc(min(100svh,1080px) - 57px);padding:calc(var(--hdr) + clamp(20px,5svh,64px)) var(--px) 32px}
 .full .hero2.af-hero::after{display:none}
 .full .af-hero h1{margin:12px 0 0;font:600 clamp(26px,2.5vw,40px)/1.15 var(--serif);letter-spacing:-.01em;color:var(--fg)}
-.af-hero h1 em{font-style:normal;color:var(--gold)}
+.af-hero h1 em{font-style:italic;font-weight:500;color:var(--gold)}
 .af-reel{display:grid;align-items:end;min-width:0;touch-action:pan-y}
 .full .af-hero .dr-bd i{background-position:center 22%;opacity:.95;filter:saturate(.75) contrast(1.05)}
 .full .af-hero .dr-bd::after{background:linear-gradient(90deg,rgba(15,12,11,.9),rgba(15,12,11,.5) 46%,rgba(15,12,11,.3)),linear-gradient(0deg,#0f0c0b 3%,rgba(15,12,11,.5) 38%,transparent 72%)}
 
 /* The picture sits left of the line-up, so the front portrait never covers the face in it. */
-@media (min-width:901px){.full .af-hero .dr-bd{right:24%;-webkit-mask-image:linear-gradient(90deg,#000 58%,transparent);mask-image:linear-gradient(90deg,#000 58%,transparent)}.full .af-hero .dr-bd::after{background:linear-gradient(90deg,rgba(15,12,11,.86),rgba(15,12,11,.3) 52%,transparent),linear-gradient(0deg,#0f0c0b 3%,rgba(15,12,11,.45) 40%,transparent 72%)}}
+@media (min-width:901px){.full .af-hero .dr-bd{right:24%;-webkit-mask-image:linear-gradient(90deg,#000 58%,transparent);mask-image:linear-gradient(90deg,#000 58%,transparent)}.full .af-hero .dr-bd::after{background:linear-gradient(90deg,rgba(15,12,11,.94) 34%,rgba(15,12,11,.72) 54%,rgba(15,12,11,.12) 80%),linear-gradient(0deg,#0f0c0b 3%,rgba(15,12,11,.45) 40%,transparent 72%)}}
 
 /* billing: every actor's lines share one cell, so the layout never moves */
 .af-bills{display:grid;max-width:52%;padding-bottom:clamp(20px,3svh,36px)}
@@ -23,7 +23,7 @@ min-height:calc(min(100vh,1080px) - 57px);min-height:calc(min(100svh,1080px) - 5
 .af-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 28px;margin:clamp(14px,2.4svh,26px) 0 0;font-size:16px;color:var(--fg2)}
 .af-sc b{margin-right:6px;font:600 clamp(32px,3vw,52px)/1 var(--serif);font-variant-numeric:lining-nums tabular-nums;color:var(--gold)}
 .af-cf.low{color:#ff9d8f}
-.af-still{margin:10px 0 0;font-size:14px;color:var(--muted)}.af-still a{color:var(--fg2);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}.af-still a:hover{color:var(--gold)}
+.af-still{margin:10px 0 0;font-size:var(--fs-sm);color:var(--muted)}.af-still a{color:var(--fg2);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}.af-still a:hover{color:var(--gold)}
 
 /* the line-up: the front actor at full size, the others stepping back into the picture. data-d = places behind the front. */
 .af-stage{--w:min(19vw,40svh,350px);position:absolute;right:var(--px);bottom:32px;width:calc(var(--w)*2.02)}
@@ -42,15 +42,17 @@ li[data-d="0"] .af-ph img{filter:saturate(.9)}
 li:not([data-d="0"]) .af-ph:hover img{filter:brightness(.9) saturate(.8)}li[data-d="0"] a.af-ph:hover img{filter:none}
 .af-in{display:grid;place-items:center;height:100%;font:600 72px/1 var(--serif);color:#8d7b6c;background:linear-gradient(160deg,#3a2a24,#1a1513)}
 .af-tag{position:absolute;inset:auto 0 0;padding:48px 16px 14px;background:linear-gradient(0deg,rgba(10,8,7,.92),transparent);font:600 21px/1.2 var(--serif);text-align:left}
-.af-tag b{color:var(--gold);margin-right:4px}.af-ts{font:600 .72em/1 var(--font);font-variant-numeric:tabular-nums}li:not([data-d="0"]) .af-tn{display:block;max-width:56%;margin:4px 0 0 auto;font-size:.72em}
-.af-tn{margin:0}[data-d="0"] .af-tn,[data-d="0"] .af-ts,[data-d="3"] .af-tn,[data-d="3"] .af-ts{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}li:not([data-d="0"]) .af-tag{text-align:right}li[data-d="0"] .af-tag b{font-size:34px}
-li[data-d="1"] .af-tag{font-size:32px}li[data-d="2"] .af-tag{font-size:36px}li[data-d="3"] .af-tag{font-size:42px}
+.af-tag b{color:var(--gold);margin-right:4px}.af-ts{font:600 .82em/1 var(--font);font-variant-numeric:tabular-nums}li:not([data-d="0"]) .af-tn{display:block;max-width:56%;margin:4px 0 0 auto;font-size:.72em}
+/* A tag says only what its card has room for: rank and score in front, rank and name behind it, nothing on the last one. */
+li[data-d="2"] .af-tag .af-tn{font-size:.64em}
+.af-tn{margin:0}[data-d="0"] .af-tn,li:not([data-d="0"]) .af-ts,[data-d="3"] .af-tag{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}li:not([data-d="0"]) .af-tag{text-align:right}li[data-d="0"] .af-tag b{font-size:34px}
+li[data-d="1"] .af-tag{font-size:32px}li[data-d="2"] .af-tag{font-size:36px}
 .af-ctl{display:flex;align-items:center;gap:14px;margin-top:18px}.af-ctl p{margin:0;min-width:58px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums;color:var(--fg2)}.af-ctl b{color:#fff}
 .af-go{display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(244,237,230,.4);border-radius:50%;background:rgba(15,12,11,.5);color:var(--fg);cursor:pointer}
 .af-go::before{content:"";width:9px;height:9px;margin-left:4px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}.af-nx::before{margin-left:-4px;transform:rotate(225deg)}
 .af-go:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}.af-go:disabled{opacity:.35;cursor:default}
 .af-foot{position:relative;display:flex;align-items:center;gap:28px;max-width:52%;min-height:44px}
-.af-foot .ctas{flex:none;margin:0}.af-lede{max-width:44ch;margin:0;font-size:14px;line-height:1.5;color:var(--muted)}
+.af-foot .ctas{flex:none;margin:0}.af-lede{max-width:44ch;margin:0;font-size:var(--fs-sm);line-height:1.5;color:var(--muted)}
 .af-none{max-width:26ch;margin:0;padding-bottom:36px;font:600 clamp(26px,3.2vw,52px)/1.15 var(--serif);color:#fff;text-wrap:balance}
 
 /* ---------- ranking: a cast list ---------- */
@@ -67,7 +69,7 @@ li[data-d="1"] .af-tag{font-size:32px}li[data-d="2"] .af-tag{font-size:36px}li[d
 @media (hover:hover) and (min-width:901px){.af .ar-cmp:not([aria-pressed=true]){opacity:0;transition:opacity .15s}.af tr:hover .ar-cmp:not(:disabled),.af tr:focus-within .ar-cmp:not(:disabled){opacity:1}.af tr:hover .ar-cmp:disabled{opacity:.45}}
 /* names are ivory with a gold hover; coral is kept for the selected view and flops */
 .af .eyebrow{color:var(--gold)}.af .si-sec a:not(.btn){color:var(--fg)}.af .si-sec a:not(.btn):hover{color:var(--gold)}.af .ar-how a:not(.btn),.af-src a,.af .ar-m>.small a{text-decoration:underline;text-underline-offset:3px}
-.af .small{font-size:14.5px}.af .ar-sub{font-size:14px}.af .si-cl{font-size:15px;line-height:1.55;color:var(--fg2)}.af-ms{display:block}
+.af .small{font-size:14.5px}.af .ar-sub{font-size:var(--fs-sm)}.af .si-cl{font-size:15px;line-height:1.55;color:var(--fg2)}.af-ms{display:block}
 
 /* ---------- box office: a dark scene, edge to edge, over the biggest film ---------- */
 .af .af-scene{position:relative;isolation:isolate;margin:calc(var(--gap)*1.6) calc(50% - 50vw) 0;padding:clamp(40px,6vw,96px) calc(50vw - 50%) clamp(36px,4vw,64px);background:#0f0c0b;color:var(--fg)}
@@ -140,6 +142,14 @@ li[data-d="1"] .af-tag{font-size:32px}li[data-d="2"] .af-tag{font-size:36px}li[d
 @media (max-width:600px){
 .full .hero2.af-hero{padding-top:calc(var(--hdr) + 12px)}
 .js.full .af-hero .af-foot{display:none} /* the ranking starts one swipe down */
-.af-tn{display:none!important}.af-line li[data-d="2"] .af-ts{display:none}.af-line li[data-d="3"]{opacity:0;visibility:hidden}.af-tag{padding:36px 10px 10px;font-size:17px}li[data-d="0"] .af-tag b{font-size:26px}li[data-d="1"] .af-tag{font-size:24px}li[data-d="2"] .af-tag{font-size:27px}
+.af-tn{display:none!important}.af-line li[data-d="3"]{opacity:0;visibility:hidden}.af-tag{padding:36px 10px 10px;font-size:17px}li[data-d="0"] .af-tag b{font-size:26px}li[data-d="1"] .af-tag{font-size:24px}li[data-d="2"] .af-tag{font-size:27px}
 .af .ar-t1 .ar-n a{font-size:23px}
+/* a row is the name line, then two lines of facts with the buttons beside them, so more actors fit on a screen */
+.af .ar-t tbody tr:not(.ar-row2){position:relative;column-gap:14px}.af .ar-t.ar-t tbody tr.ar-t1{padding:12px 0}.af .ar-t1 .ar-n .av{width:56px;height:68px}
+.af .ar-t :is(td[data-l="rated films"],.ar-cf){margin-left:0}.af .ar-t td[data-l=hits]{flex:1 1 calc(100% - 130px);text-align:left}
+.af .ar-t .ar-cf{margin-right:104px}.af .ar-cf .small{display:none}.af .ar-t .ar-act{position:absolute;right:0;bottom:12px}
+.af .ar-act .ar-cmp{width:44px;padding:0;font-size:0}.af .ar-cmp [aria-hidden]{font-size:20px}
+.af.si-ind>:is(.ar-jump+.ar-sec,.ar-sec:first-child){margin-top:var(--sp5)}
 .af-bank .si-cls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* the narrowest phones: a long name gives way, so the score stays on its line and the facts clear the buttons */
+@media (max-width:374px){.af .ar-t.ar-t tbody tr:not(.ar-row2){column-gap:10px}.af .ar-t .ar-n{min-width:0;overflow-wrap:anywhere}.af .ar-t.ar-t .ar-n a{font-size:17px}.af .ar-t.ar-t .ar-n .av{width:40px;height:40px}.af .ar-t.ar-t .ar-t1 .ar-n .av{height:50px}}

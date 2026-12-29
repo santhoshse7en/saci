@@ -1,6 +1,6 @@
 // One movie page for every film: SACI Tamil pages and list-record pages (pipeline/12_site.mjs, loaded with node:vm)
 // and catalogue pages (site/assets/catalog.js, in the browser). Same sections in the same order everywhere. A section
-// with no data keeps its place with an empty body, except the ranking: a film outside it has no ranking section.
+// with no data is left out and named in one line at the end (noneYet), except the ranking and the lists: a film outside those lacks nothing.
 // A field with no value has no row; the box office names its missing figures in one line. No other placeholder text.
 // Callers pass a model of plain values; strings ending in `Html` (and box/details values) are trusted markup.
 (g => {
@@ -9,7 +9,7 @@
   const SECTIONS = [['summary', 'SACI analysis', 'SACI summary'], ['boxoffice', 'Business', 'Box office performance'], ['verdict', 'Business', 'Commercial verdict'],
     ['ranking', 'SACI analysis', 'SACI film ranking'], ['cast', 'People', 'Cast'], ['crew', 'People', 'Crew'], ['production', 'Companies', 'Production'], ['details', 'Release', 'Details'],
     ['accolades', 'Recognition', 'Accolades'], ['source', 'Source material', 'Synopsis and background'], ['lists', 'Research', 'In box-office lists']];
-  // Shown only on films with editor-sourced facts, right after the section named here; the one section that is absent when empty.
+  // Shown only on films with editor-sourced facts, right after the section named here; never named as missing.
   const FUN = ['funfacts', 'Behind the scenes', 'Fun facts'], FUN_AFTER = 'accolades';
   // What the team brought in (lib/decisionpage.mjs): only on researched films with earlier verdicts to read, after the ranking.
   const GOING = ['going-in', 'Decision intelligence', 'What the team brought in'], GOING_AFTER = 'ranking';
@@ -20,7 +20,8 @@
   const DETAILS = ['Release date', 'Runtime', 'Genres', 'Certification', 'Original language', 'Spoken languages', 'Production countries', 'Release type', 'Status', 'Industry'];
   const CREW = ['Director', 'Writer', 'Producer', 'Music', 'Cinematography', 'Editing'];
   const initials = n => esc(String(n ?? '?').split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase() || '?');
-  const sec = (id, eyebrow, h, body, sub) => `<section class="pf-sec mv-sec${body ? '' : ' mv-empty'}" id="${id}" aria-labelledby="${id}-h"><div class="pf-hd"><div><p class="eyebrow">${eyebrow}</p><h2 id="${id}-h">${h}</h2></div>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${body || ''}</section>`;
+  const sec = (id, eyebrow, h, body, sub) => `<section class="pf-sec mv-sec" id="${id}" aria-labelledby="${id}-h"><div class="pf-hd"><div><p class="eyebrow">${eyebrow}</p><h2 id="${id}-h">${h}</h2></div>${sub ? `<p class="sub">${sub}</p>` : ''}</div>${body}</section>`;
+  const noneYet = l => l.length ? `<p class="mv-none">Not on record yet: ${l.map(h => /^SACI/.test(h) ? h : h[0].toLowerCase() + h.slice(1)).join(', ')}.</p>` : '';
   // Label rows; extra labels the caller has data for follow the fixed ones. Values are markup; a missing value has no row.
   const has = v => v != null && v !== '';
   const kv = (labels, vals = {}, text) => { const l = [...labels, ...Object.keys(vals).filter(k => !labels.includes(k))].filter(k => has(vals[k]));
@@ -170,7 +171,8 @@
 ${own ? `<p class="orig${script ? ' mv-sc' : ''}"${m.otLang ? ` lang="${esc(m.otLang)}"` : ''}>${esc(own)}</p>` : ''}<h1>${esc(m.t)}${m.y ? ` <span class="muted">(${m.y})</span>` : ''}</h1>
 ${(m.credits ?? []).some(([, l]) => l?.length) ? `<p class="mv-cr">${m.credits.filter(([, l]) => l?.length).map(([k, l]) => `${k} ${l.map(c => c.href ? `<a href="${esc(c.href)}">${esc(c.n)}</a>` : esc(c.n)).join(', ')}`).join(' · ')}</p>` : ''}${m.facts?.length ? `<p class="muted mv-ft">${esc(m.facts.join(' · '))}</p>` : ''}${m.aka?.length ? `<p class="muted small">Also known as ${m.aka.map(esc).join(', ')}</p>` : ''}${universe(m.uni)}${go}${m.chipsHtml ?? ''}${m.refsHtml ?? ''}</div>
 <div class="mv-side">${m.poster ? `<img class="poster" src="${esc(m.poster)}" alt="Poster of ${esc(m.t)}" width="160" height="240" decoding="async" fetchpriority="high">` : `<span class="poster ph" aria-hidden="true">${esc(String(m.t).match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? '?')}</span>`}${key}</div></div></div>`;
-    return `<div class="mv">${head}${tw}${SECTIONS.map(([id, e, h]) => { const [b, sub] = Array.isArray(parts[id]) ? parts[id] : [parts[id]]; return (id === 'ranking' && !m.rank ? '' : sec(id, e, h, b, sub)) + (id === FUN_AFTER ? funFacts(m.fun) : id === GOING_AFTER && m.goingHtml ? sec(...GOING, m.goingHtml) : ''); }).join('')}
+    const part = id => Array.isArray(parts[id]) ? parts[id] : [parts[id]], none = SECTIONS.filter(([id]) => id !== 'ranking' && id !== 'lists' && !part(id)[0]).map(s => s[2]);
+    return `<div class="mv">${head}${tw}${SECTIONS.map(([id, e, h]) => { const [b, sub] = part(id); return (id === 'lists' ? noneYet(none) : '') + (b ? sec(id, e, h, b, sub) : '') + (id === FUN_AFTER ? funFacts(m.fun) : id === GOING_AFTER && m.goingHtml ? sec(...GOING, m.goingHtml) : ''); }).join('')}
 <p class="small muted mv-src">Photos, posters, synopses and credits from ${TMDB}. They describe the film and never change verdicts, box office or scores.</p></div>`;
   };
   g.SACIMovie = { SECTIONS, GOING, BOX, DETAILS, CREW, render, esc, lang, country };

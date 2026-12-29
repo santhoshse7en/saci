@@ -24,10 +24,10 @@
       glow.style.backgroundImage = img[i] ? `url("${img[i].currentSrc || img[i].src}")` : 'none';
       tapes.forEach((t2, k) => { t2.tabIndex = k === i ? 0 : -1; }); prev.disabled = i === 0; next.disabled = i === N - 1; };
     function draw() {
-      tapes.forEach((t, i) => { const r = i - s, a = Math.abs(r), turn = a < 1 ? (r + Math.sin(Math.PI * r) / Math.PI) / 2 : Math.sign(r) * .5, x = r * (ws + gap) + (d * big - ws + 4 * gap) * turn, o = ease(Math.max(0, 1 - a));
+      tapes.forEach((t, i) => { const r = i - s, a = Math.abs(r), turn = a < 1 ? (r + Math.sin(Math.PI * r) / Math.PI) / 2 : Math.sign(r) * .5, x = r * (ws + gap) + (d * big - ws + 4 * gap) * turn, o = ease(Math.max(0, 1 - a)), k = 1 + (big - 1) * o;
         if (Math.abs(x) > W / 2 + d * big) { t.style.visibility = 'hidden'; return; }
         t.style.visibility = ''; t.style.zIndex = Math.round(100 - a * 3);
-        t.style.transform = `translate3d(${x}px,${-o * (.01 + (big - 1) / 2) * H - lift[i] * .04 * H}px,${o * .1 * H}px) rotateZ(${-2 * o}deg) rotateX(${tx * o}deg) rotateY(${(ty - 90) * o}deg) scale(${1 + (big - 1) * o})`;
+        t.style.transform = `translate3d(${x}px,${-o * (.01 + (big - 1) / 2) * H - lift[i] * .04 * H}px,${o * .1 * H}px) rotateZ(${-2 * o}deg) rotateX(${tx * o}deg) rotateY(${(ty - 90) * o}deg) scale3d(${k},${k},${k})`;
         t.firstElementChild.style.setProperty('--sh', Math.max(o * .55, Math.min(.72, a / 14))); // spines fall into shadow away from the one facing out
          const cv = t.lastElementChild; cv.style.setProperty('--sh', (1 - o) * .5); cv.style.visibility = o < .004 ? 'hidden' : ''; });
       const near = clamp(Math.round(s)); if (near !== active) { const dir = near > active ? 1 : -1; active = near; caption(near, dir); } }

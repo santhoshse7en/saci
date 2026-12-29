@@ -42,8 +42,8 @@
 .soft .hero2.hm-hero h1{margin:8px 0 10px;font-size:clamp(38px,min(4.8vw,8.4svh),84px)}
 .soft .hero2.hm-hero .lede{margin-inline:auto;text-wrap:balance}
 .hm-count{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px clamp(28px,4vw,72px)}.hm-count .nums,.hm-count .ctas{margin:0}
-.hm-glow{position:absolute;inset:0;z-index:-1;background:center/cover;filter:blur(64px) saturate(1.15);opacity:.4;transform:scale(1.25);transition:background-image .8s}
-.hm-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 90% at 50% 52%,transparent 30%,#0f0c0bb3),linear-gradient(0deg,#0f0c0b,#0f0c0b66 26%,transparent 46%,#0f0c0bb0 72%,#0f0c0bc4)}
+.hm-glow{position:absolute;inset:0;z-index:-1;background:center/cover;filter:blur(64px) saturate(1.15);opacity:.35;transform:scale(1.25);transition:background-image .8s}
+.hm-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 90% at 50% 52%,transparent 30%,#0f0c0bb3),linear-gradient(0deg,#0f0c0b,#0f0c0b66 26%,transparent 46%,#0f0c0bc4 72%,#0f0c0be0)}
 .hm-shelf{position:relative;isolation:isolate;flex:none;width:100vw;margin:clamp(6px,2svh,26px) calc(50% - 50vw) 0}
 .hm-stage{display:flex;gap:12px;overflow-x:auto;padding:0 24px 14px}
 .hm-tape{flex:none;color:#fff}.hm-tape .hm-sp{display:none}.hm-cv img{display:block;width:auto;height:var(--H);aspect-ratio:2/3;object-fit:cover;border-radius:3px}

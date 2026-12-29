@@ -50,7 +50,7 @@ html:not(.js) .jsonly{display:none!important}
 .top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:60}
 .bar{display:flex;align-items:center;gap:var(--sp4);min-height:var(--hdr)}
 /* KA. wordmark: serif monogram, coral full stop, hairline divider, small-caps name */
-.brand{display:flex;align-items:center;gap:12px;color:var(--fg);flex:none;line-height:1}.brand:hover{text-decoration:none}
+.brand{display:flex;align-items:center;gap:12px;min-height:44px;color:var(--fg);flex:none;line-height:1}.brand:hover{text-decoration:none}
 .brand .mark{font:700 28px/1 var(--serif);letter-spacing:-.02em}.brand .mark i{font-style:normal;color:var(--accent)}
 .brand .bname{padding-left:12px;border-left:1px solid color-mix(in srgb,var(--gold) 35%,var(--line2));font:600 10px/1.35 var(--font);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
 .brand:hover .bname{color:var(--fg2)}
@@ -120,8 +120,9 @@ main>.tw{margin-top:var(--sp3)}
 .prose>h1{margin-top:0}main>.prose:first-child{margin-top:var(--sp2)}
 .prose .grid2>section{background:none;border:0;padding:0;box-shadow:none}.prose .grid2{gap:0 var(--sp5)}
 h2{font:600 var(--fs-xl)/1.2 var(--serif);letter-spacing:-.01em;margin:var(--sp6) 0 var(--sp3);display:flex;align-items:baseline;gap:10px}h3{font-size:16px;margin:var(--sp4) 0 6px}
+.nw{white-space:nowrap}
 .more{font-size:14px;font-weight:600;margin-left:auto;white-space:nowrap}
-.muted{color:var(--muted)}.small{font-size:13px}
+.muted{color:var(--muted)}.small{font-size:var(--fs-sm)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--sp3);margin:var(--sp5) 0}
 .kpi{background:linear-gradient(160deg,var(--raise),var(--card));border:1px solid var(--line);border-radius:var(--r3);padding:var(--sp4) 18px;box-shadow:var(--shadow)}
 .kpi b{display:block;font:700 34px/1.05 var(--font);color:var(--gold);font-variant-numeric:tabular-nums}.kpi span{color:var(--muted);font-size:14px}
@@ -515,7 +516,7 @@ html:not(.js) .bar{flex-wrap:wrap;padding:8px 0}html:not(.js) .menu{flex-wrap:wr
 .fgrp{border-top:1px solid var(--line)}.fgrp summary{pointer-events:auto;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;margin:0}
 .fgrp summary::after{content:"+";font:400 var(--fs-lg)/1 var(--font);color:var(--muted)}.fgrp[open] summary::after{content:"−"}
 .fgrp summary:focus-visible{outline:none;box-shadow:var(--ring);border-radius:var(--r1)}.fgrp ul{padding-bottom:var(--sp4)}.fgrp a{display:block;padding:var(--sp1) 0}
-.seg{flex-wrap:nowrap;max-width:100%;overflow-x:auto}.seg button{padding:8px 11px;font-size:13.5px;white-space:nowrap}
+.seg{flex-wrap:nowrap;max-width:100%;overflow-x:auto}.seg button{padding:8px 11px;font-size:var(--fs-sm);white-space:nowrap}
 .poster{width:120px;height:180px}.t th,.t td{padding:8px 9px}.kv th{width:42%}
 .board li{grid-template-columns:26px 44px minmax(0,1fr);gap:10px}.av{width:44px;height:44px}
 .board li.podium{grid-template-columns:26px 52px minmax(0,1fr);padding:12px 10px}.board li.podium .av{width:52px;height:52px}.board li.podium .bn{font-size:16px}.board li.podium .sc b{font-size:22px}.board li:not(.podium){grid-template-columns:26px 36px minmax(0,1fr);padding:9px 10px 9px 10px}.board li:not(.podium) .av{width:36px;height:36px}
@@ -632,10 +633,9 @@ main.wrap:has(>.indf:first-child){padding-top:var(--sp5)} /* context bar -> sele
 .nf{margin-top:var(--sp6);grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}
 .nf h1 em{display:block;color:var(--gold);font-style:italic}.nf .hs{margin:var(--sp4) 0 var(--sp3)}.nf .ctas{margin:0 0 var(--sp3)}
 .wk-ov{margin-top:var(--sp5)}.wk-ov h2{margin-bottom:var(--sp2)}
-/* Movie pages (site/assets/movie.js): one layout for every film. Each section is a card; an empty section keeps its place. */
+/* Movie pages (site/assets/movie.js): one layout for every film. Each section is a card; a section without data is left out. */
 .mv>section.pf-sec{background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 70%,var(--bg)));border:1px solid var(--line);border-radius:var(--r4);padding:var(--pad);box-shadow:var(--shadow);min-width:0;margin-top:var(--gap)}
 .mv>section.pf-sec .tw{background:var(--bg2)}
-.mv>section.mv-empty .pf-hd{margin-bottom:0}
 .mv .mv-kv td{color:var(--fg)}
 .mv-src{margin-top:var(--sp4)}
 /* Film page intelligence: key credits, SACI summary, evidence line, verdict status, ranking figures, source excerpts */
