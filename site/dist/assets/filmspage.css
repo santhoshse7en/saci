@@ -2,9 +2,9 @@
    archive. Markup: pipeline/lib/filmspage.mjs and filmspage.js. Tokens and shared parts come from style.css. */
 
 /* ---- hero: the shared opening (cinema.css) with a wall of posters beside it */
-.fx-wall{list-style:none;margin:0;padding:0;display:flex;align-items:center}
-.fx-wall li{width:clamp(92px,8.4vw,146px);margin-left:-22px;transition:transform .2s ease}
-.fx-wall li:first-child{margin-left:0}
+.fx-wall{list-style:none;margin:0;padding:0;display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.fx-wall li{flex:0 1 150px;min-width:0;transition:transform .2s ease}
+@media (min-width:601px){.fx-hero .nums{display:grid;grid-template-columns:repeat(3,max-content);gap:18px clamp(28px,3vw,52px)}.fx-hero .nums[hidden]{display:none}}
 .fx-wall li:nth-child(odd){transform:translateY(8px)}.fx-wall li:nth-child(even){transform:translateY(-8px)}
 .fx-wall a{display:block;border-radius:var(--r2);box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .fx-wall img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:var(--r2);background:var(--raise)}
@@ -124,7 +124,7 @@ li:hover>.fx-bar i{background:var(--gold)}
 .fx-pn{display:none}.fx-pc{display:inline}.fx-pg{justify-content:space-between}
 .fx-top10 li{grid-template-columns:minmax(0,1fr) auto}.fx-top10 .fx-bar{display:none}.fx-top10 .fx-tt{white-space:normal}
 .fx-ind li{grid-template-columns:92px minmax(0,1fr) 56px}
-.fx-dec{height:170px}.fx-dec b{display:none}.fx-dec small{font-size:10.5px}
+.fx-dec{height:170px}.fx-dec b{display:none}.fx-dec small{font-size:12px}
 }
 @media (max-width:480px){.fx-dec li:nth-child(even) small{display:none}}
 @media (prefers-reduced-motion:reduce){.fx-wall li,.fx-po img,.fx-wait::before{transition:none;animation:none}}

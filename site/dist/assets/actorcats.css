@@ -18,7 +18,8 @@
 .ac-note .af-still{margin-top:18px}
 .ac-body .ac-t td{padding-block:32px;color:var(--fg2);font-size:16px;white-space:normal}
 
-/* /actors */
+/* /actors: nothing stands right of the words, so the still there keeps its light and holds the opening */
+@media (min-width:901px){.full .hero2.phero.ac-hero>.dr-bd::after{background:linear-gradient(90deg,rgba(15,12,11,.94) 6%,rgba(15,12,11,.5) 42%,rgba(15,12,11,.08) 74%),linear-gradient(0deg,#0f0c0b 3%,transparent 46%)}}
 .ac-hub{margin:calc(-1*var(--sp4)) calc(50% - 50vw) 0} /* the panels run edge to edge under the industry bar */
 .ac-ps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:2px;margin:0;padding:0;list-style:none}
 .ac-p{position:relative;isolation:isolate;display:grid;align-items:end;min-height:min(46svh,460px);overflow:hidden;background:#1a1513}

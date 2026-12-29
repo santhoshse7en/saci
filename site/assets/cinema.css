@@ -335,7 +335,7 @@ html.cine{--bg:#0f0c0b;--bg2:#141010;--card:#1a1513;--raise:#221b18;--line:#2f26
 .cine .mv:not(:has(>#accolades.mv-empty):has(>#source.mv-empty))>#details.pf-sec>*{grid-column:auto}
 .cine .mv>#boxoffice{grid-column:span 7}.cine .mv>#verdict:not(.mv-empty){grid-column:span 5}
 .cine .mv>#crew:not(.mv-empty):has(+#production:not(.mv-empty)){grid-column:span 7}.cine .mv>#crew:not(.mv-empty)+#production:not(.mv-empty){grid-column:span 5}
-.cine .mv:not(:has(>#accolades.mv-empty):has(>#source.mv-empty))>#details{grid-column:span 5;align-self:start;position:sticky;top:calc(var(--stk) + 40px)}
+.cine .mv:not(:has(>#accolades.mv-empty):has(>#source.mv-empty))>#details{grid-column:span 5;align-self:start}
 .cine .mv>#details+#accolades:not(.mv-empty){grid-column:span 7}
 .cine .mv:has(>#accolades.mv-empty)>#source:not(.mv-empty){grid-column:span 7}
 .cine .mv{grid-auto-flow:row dense}}

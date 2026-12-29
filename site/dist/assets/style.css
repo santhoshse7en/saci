@@ -196,7 +196,8 @@ table.kv{border-collapse:collapse;width:100%}.kv th,.kv td{text-align:left;paddi
 .home .card{background:var(--card)}
 .home .card h2,.home .sect{font-size:var(--fs-xl)}
 .home .sub{font-size:15px;color:color-mix(in srgb,var(--muted) 70%,var(--fg))}
-.linkbtn{all:unset;cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;border-radius:4px}.linkbtn:hover{text-decoration:underline}.linkbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.linkbtn{all:unset;cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;border-radius:4px}.linkbtn{position:relative}.linkbtn::after{content:"";position:absolute;inset:-10px -6px} /* finger-sized target */
+.linkbtn:hover{text-decoration:underline}.linkbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 /* hero */
 .hero2{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(32px,4vw,72px);align-items:center;padding:clamp(48px,4.5vw,80px) clamp(32px,4.5vw,80px);border-radius:28px;color:#f6ede4;border:1px solid #3a1d18;
