@@ -4,7 +4,7 @@
 /* ---- hero: the shared opening (cinema.css) with a wall of posters beside it */
 .fx-wall{list-style:none;margin:0;padding:0;display:flex;align-items:center;justify-content:flex-end;gap:12px}
 .fx-wall li{flex:0 1 150px;min-width:0;transition:transform .2s ease}
-@media (min-width:601px){.fx-hero .nums{display:grid;grid-template-columns:repeat(3,max-content);gap:18px clamp(28px,3vw,52px)}.fx-hero .nums[hidden]{display:none}}
+@media (min-width:601px){.fx-hero .nums{display:grid;grid-template-columns:repeat(3,minmax(min-content,max-content));gap:18px clamp(28px,3vw,52px)}.fx-hero .nums dd{white-space:nowrap}.fx-hero .nums[hidden]{display:none}}
 .fx-wall li:nth-child(odd){transform:translateY(8px)}.fx-wall li:nth-child(even){transform:translateY(-8px)}
 .fx-wall a{display:block;border-radius:var(--r2);box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .fx-wall img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:var(--r2);background:var(--raise)}
