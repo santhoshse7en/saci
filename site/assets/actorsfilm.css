@@ -42,10 +42,10 @@ li[data-d="0"] .af-ph img{filter:saturate(.9)}
 li:not([data-d="0"]) .af-ph:hover img{filter:brightness(.9) saturate(.8)}li[data-d="0"] a.af-ph:hover img{filter:none}
 .af-in{display:grid;place-items:center;height:100%;font:600 72px/1 var(--serif);color:#8d7b6c;background:linear-gradient(160deg,#3a2a24,#1a1513)}
 .af-tag{position:absolute;inset:auto 0 0;padding:48px 16px 14px;background:linear-gradient(0deg,rgba(10,8,7,.92),transparent);font:600 21px/1.2 var(--serif);text-align:left}
-.af-tag b{color:var(--gold);margin-right:4px}.af-ts{font:600 .82em/1 var(--font);font-variant-numeric:tabular-nums}li:not([data-d="0"]) .af-tn{display:block;max-width:56%;margin:4px 0 0 auto;font-size:.72em}
-/* A tag says only what its card has room for: rank and score in front, rank and name behind it, nothing on the last one. */
+.af-tag b{color:var(--gold);margin-right:4px}li:not([data-d="0"]) .af-tn{display:block;max-width:56%;margin:4px 0 0 auto;font-size:.72em}
+/* A tag says only what its card has room for: rank in front (the billing beside it has the rest), rank and name behind it, nothing on the last one. */
 li[data-d="2"] .af-tag .af-tn{font-size:.64em}
-.af-tn{margin:0}[data-d="0"] .af-tn,li:not([data-d="0"]) .af-ts,[data-d="3"] .af-tag{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}li:not([data-d="0"]) .af-tag{text-align:right}li[data-d="0"] .af-tag b{font-size:34px}
+.af-tn{margin:0}[data-d="0"] .af-tn,[data-d="3"] .af-tag{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}li:not([data-d="0"]) .af-tag{text-align:right}li[data-d="0"] .af-tag b{font-size:34px}
 li[data-d="1"] .af-tag{font-size:32px}li[data-d="2"] .af-tag{font-size:36px}
 .af-ctl{display:flex;align-items:center;gap:14px;margin-top:18px}.af-ctl p{margin:0;min-width:58px;text-align:center;font-size:15px;font-variant-numeric:tabular-nums;color:var(--fg2)}.af-ctl b{color:#fff}
 .af-go{display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(244,237,230,.4);border-radius:50%;background:rgba(15,12,11,.5);color:var(--fg);cursor:pointer}

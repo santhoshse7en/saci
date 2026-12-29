@@ -65,7 +65,6 @@
 .pf-fig+.ap-an{margin-top:var(--sp4)}.ap-an .ap-mk{margin-bottom:var(--sp4)}
 .ap-an>:only-child,.ap-an>:last-child:nth-child(odd){grid-column:1/-1}
 .ap-an .pf-hb li{grid-template-columns:104px 1fr minmax(76px,max-content)}
-.ap-form li{grid-template-columns:10px 40px minmax(0,1fr) auto 84px}
 .ap-tier li{grid-template-columns:96px 40px minmax(0,1fr) auto}.ap-tier .pf-go{grid-column:auto}
 .ap-more{margin-top:var(--sp3);border:1px solid var(--line);border-radius:var(--r2);background:var(--bg2)}
 .ap-more>summary{padding:14px var(--sp4);cursor:pointer;font-weight:600}.ap-more>summary:hover{color:var(--gold)}
@@ -129,7 +128,6 @@
   .ap-df{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ap-ms{grid-template-columns:1fr;border-left:1px solid var(--line2);margin-left:5px}.ap-ms li{border-top:0;padding:0 0 var(--sp4) var(--sp4)}.ap-ms li::before{left:-5px;top:6px}
   .ap-ds{grid-template-columns:1fr}
-  .ap-form li{grid-template-columns:10px 36px minmax(0,1fr) auto}
   .ap-tier li{grid-template-columns:84px 32px minmax(0,1fr)}.ap-tier .pf-go{grid-column:3}
   .ap-ind li{grid-template-columns:minmax(0,1fr) auto}.ap-ib{grid-column:1/-1;grid-row:2}.ap-in{grid-column:1;grid-row:3}.ap-iy{grid-column:2;grid-row:3;text-align:right}.ap-it{grid-column:1/-1;grid-row:4}.ap-ind .pf-go{grid-column:2;grid-row:1}
   .ap-bar .pf-q{flex:1 1 100%;max-width:none}.ap-bar>select,.ap-fb{flex:1 1 0;order:0}

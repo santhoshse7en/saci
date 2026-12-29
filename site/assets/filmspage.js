@@ -65,7 +65,7 @@
   const reset = k => { if (k === '*') { KEYS.forEach(x => { field(x).value = ''; }); if (ind() !== 'all') { gind.querySelector('[data-v=all]').click(); return; } } else if (k === 'ind') { gind.querySelector('[data-v=all]').click(); return; } else field(k).value = ''; soon(); };
 
   form.addEventListener('submit', e => { e.preventDefault(); soon(); $('find').scrollIntoView({ block: 'start' }); });
-  q.addEventListener('input', () => soon(280)); q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); soon(); $('find').scrollIntoView({ block: 'start' }); } });
+  q.addEventListener('input', () => soon(280)); q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); soon(); $('find').scrollIntoView({ block: 'start' }); } });
   form.addEventListener('input', e => { if (e.target !== q && e.target !== sortEl) soon(e.target.tagName === 'SELECT' ? 0 : 400); });
   sortEl.addEventListener('change', () => soon());
   more.addEventListener('click', () => { const o = more.getAttribute('aria-expanded') !== 'true'; more.setAttribute('aria-expanded', String(o)); form.classList.toggle('open', o); });

@@ -111,7 +111,7 @@ html.cine{--bg:#0f0c0b;--bg2:#141010;--card:#1a1513;--raise:#221b18;--line:#2f26
 .cine .ap-more{border-width:1px 0 0;border-radius:0;background:none;margin-top:0}.cine .ap-more>summary{padding:18px 0}.cine .pf-an+.ap-more{margin-top:clamp(44px,5vw,72px)}.cine .ap-more>.pf-fig{border-radius:0}
 .cine main>section .tw{border-inline:0;border-radius:0;background:none}
 /* house lights up: the acts with the most reading and tables sit on a lit ground */
-.cine :is(#performance,#filmography,#collaborations)::before{content:"";position:absolute;z-index:-1;inset:calc(var(--act)*-.5) var(--bleed);background:linear-gradient(rgba(34,27,24,0),rgba(40,31,27,.82) 120px calc(100% - 120px),rgba(34,27,24,0))}
+.cine:not(.soft) :is(#performance,#filmography,#collaborations)::before{content:"";position:absolute;z-index:-1;inset:calc(var(--act)*-.5) var(--bleed);background:linear-gradient(rgba(34,27,24,0),rgba(40,31,27,.82) 120px calc(100% - 120px),rgba(34,27,24,0))}
 
 /* ---- the career walk ----
    Without motion or script: a storyboard of the turning points. With both (.js, no reduced motion): a stage that stays in view while
@@ -315,8 +315,8 @@ html.cine{--bg:#0f0c0b;--bg2:#141010;--card:#1a1513;--raise:#221b18;--line:#2f26
 .cine .mv-pl .yt{border-radius:3px;box-shadow:0 40px 120px rgba(0,0,0,.6)}
 .cine .mv-pl .yt-play{width:92px;height:92px;margin:-46px 0 0 -46px}.cine .mv-pl .yt-play::after{left:38px;top:29px;border-width:16px 0 16px 25px}
 .cine .mv-pl .yt-cap{margin:16px 0 0;font-size:15px;color:var(--fg2);text-align:center}
-.cine .mv-wo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:18px clamp(32px,5vw,88px);padding:26px 0 0;border-top:1px solid var(--line2)}
-.cine .mv-wo>*{grid-column:2;margin:0}.cine .mv-wo>.eyebrow{grid-column:1;grid-row:1/9;font:600 clamp(22px,2vw,30px)/1.15 var(--serif);letter-spacing:-.015em;color:var(--fg)}
+.cine .mv-wo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:0 clamp(32px,5vw,88px);padding:26px 0 0;border-top:1px solid var(--line2)}
+.cine .mv-wo>*{grid-column:2;margin:0 0 18px}.cine .mv-wo>:last-child{margin:0}.cine .mv-wo>.eyebrow{grid-column:1;grid-row:1/9;font:600 clamp(22px,2vw,30px)/1.15 var(--serif);letter-spacing:-.015em;color:var(--fg)}
 .cine .mv-wb{justify-self:start}
 @media (prefers-reduced-motion:no-preference){
 .cine .mv-op .tm-bd img{animation:cs-push 24s cubic-bezier(.2,.5,.4,1) both}
@@ -331,24 +331,19 @@ html.cine{--bg:#0f0c0b;--bg2:#141010;--card:#1a1513;--raise:#221b18;--line:#2f26
 .cine .mv .pf-hd h2{font-size:clamp(28px,3vw,44px);line-height:1.05}
 .cine .mv #cast .pf-hd h2{font-size:var(--t1)}
 @media (min-width:901px){
-.cine .mv>:is(#summary,#ranking),.cine .mv:not(:has(>:is(#accolades,#source)))>#details{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:0 clamp(32px,5vw,88px)}:is(#summary,#ranking,#details).pf-sec>*{grid-column:2}:is(#summary,#ranking,#details).pf-sec>.pf-hd{grid-column:1;grid-row:1/20}
-.cine .mv:has(>:is(#accolades,#source))>#details.pf-sec>*{grid-column:auto}
-.cine .mv>#boxoffice{grid-column:span 7}.cine .mv>#verdict{grid-column:span 5}
-.cine .mv>#crew:has(+#production){grid-column:span 7}.cine .mv>#crew+#production{grid-column:span 5}
-.cine .mv:has(>:is(#accolades,#source))>#details{grid-column:span 5;align-self:start}
-.cine .mv>#details+#accolades{grid-column:span 7}
-.cine .mv:not(:has(>#accolades))>#details~#source{grid-column:span 7}
-.cine .mv{grid-auto-flow:row dense}}
-.cine .mv-sum{max-width:none}.cine .mv-sum p{max-width:66ch;font-size:17px;line-height:1.65;color:var(--fg2)}
-.cine .mv-sum p:first-child{margin-top:0;font:500 clamp(22px,2.3vw,34px)/1.3 var(--serif);letter-spacing:-.012em;color:var(--fg)}
+/* the heading at the side, its content beside it */
+.cine .mv>:is(#source,#boxoffice,#ranking,#crew,#production,#details,#accolades){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:0 clamp(32px,5vw,88px)}
+.cine .mv>:is(#source,#boxoffice,#ranking,#crew,#production,#details,#accolades)>*{grid-column:2}.cine .mv>:is(#source,#boxoffice,#ranking,#crew,#production,#details,#accolades)>.pf-hd{display:block;grid-column:1;grid-row:1/20}}
+.cine .mv-read p{max-width:66ch;margin:0 0 12px;font-size:17px;line-height:1.65;color:var(--fg2)}
+.cine .mv-read p:first-child{font:500 clamp(20px,1.9vw,28px)/1.35 var(--serif);letter-spacing:-.01em;color:var(--fg)}
+.cine .mv-read+.mv-kv{margin-top:20px}.cine .mv-bn{scroll-margin-top:calc(var(--stk) + 40px)}.cine .mv-bn p{max-width:66ch;margin:14px 0 0;font-size:15px}.cine .mv-bn .mv-vn{font-size:17px;line-height:1.6;color:var(--fg)}
+.cine .mv-line{display:flex;flex-wrap:wrap;gap:8px 32px;margin:0;font-size:17px;color:var(--fg2)}.mv-line b{font-weight:500;color:var(--fg)}
+.mv-lt td{vertical-align:baseline}.cine .mv-lt .num{text-align:left;font:600 20px/1.3 var(--serif)}.mv-in{list-style:none;margin:0;padding:0;display:grid;gap:4px}.mv-in li{margin:0}.cine .mv-named{max-width:66ch;margin:0 0 16px;font-size:17px}
 .cine .mv-kv{width:100%;border:0;background:none}.cine .mv-kv :is(th,td){padding:14px 0;border-color:var(--line2);background:none;vertical-align:baseline}
 .cine .mv-kv th{padding-right:20px;font-size:15px;font-weight:400;color:var(--muted)}.cine .mv-kv td{font-size:16px}
 .cine .mv-kv tr:has(>td:empty)>*{padding-block:8px}
 .cine #boxoffice .mv-kv td{text-align:right;font:600 26px/1.15 var(--serif);letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums}
 .cine #boxoffice .mv-kv td :is(.badge,small,.small,.muted){font:500 13px/1.4 var(--font);letter-spacing:0}
-.cine #boxoffice .mv-kv tr:first-child td:not(:empty){font-size:clamp(40px,4.6vw,72px);letter-spacing:-.035em;color:var(--gold)}
-.cine .mv-v .v{padding:0;border:0;background:none;font:600 clamp(40px,4.6vw,72px)/1 var(--serif);letter-spacing:-.03em}
-.cine .mv-v{align-items:baseline;gap:8px 14px;margin-bottom:16px}.cine #verdict .small{max-width:44ch;font-size:16px;color:var(--fg2)}
 .cine .mv-stats{margin-bottom:28px}
 /* cast: six portraits, then the list */
 .cine .mv #cast .tm-cast{grid-template-columns:repeat(12,minmax(0,1fr));gap:32px clamp(14px,1.6vw,26px);margin:0}
@@ -363,7 +358,6 @@ html.cine{--bg:#0f0c0b;--bg2:#141010;--card:#1a1513;--raise:#221b18;--line:#2f26
 .cine .mv #crew .tm-cast li>span:last-child{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:0 26px;align-items:baseline}
 .cine .mv #crew .tm-cast b{grid-column:2;grid-row:1;font:600 clamp(20px,1.7vw,25px)/1.25 var(--serif)}.cine .mv #crew .tm-cast small{grid-column:1;grid-row:1;text-align:right;font-size:15px;color:var(--muted)}
 .cine .mv #crew .tm-cast .badge{grid-column:2;justify-self:start}
-.cine .mv #production .tm-cast{grid-template-columns:minmax(0,1fr)}
 .cine .mv #source .tm-ov p{font-size:17px;line-height:1.7}.cine .mv #source .tm-tag{font-size:clamp(22px,2vw,30px)!important;line-height:1.3!important}
 /* the parts with nothing on record, named together in one quiet line */
 .cine .mv>.mv-none{margin:var(--act) 0 0;padding-top:var(--sp4);border-top:1px solid var(--line);font-size:var(--fs-md);color:var(--muted)}
@@ -378,7 +372,9 @@ html.cine{--bg:#0f0c0b;--bg2:#141010;--card:#1a1513;--raise:#221b18;--line:#2f26
 .cine .mv-id .mv-cr{margin-top:14px;font-size:16px}.cine .mv-side .poster{width:96px}
 .mv-pl{width:auto;margin-inline:calc(-1*var(--gutter))}.cine .mv-pl .yt{border-radius:0}.cine .mv-pl .yt-play{width:72px;height:72px;margin:-36px 0 0 -36px}.cine .mv-pl .yt-play::after{left:29px;top:22px;border-width:13px 0 13px 21px}
 .cine .mv #crew .tm-cast li>span:last-child{grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:0 16px}
-.cine #boxoffice .mv-kv td{font-size:21px}}
+.cine #boxoffice .mv-kv td{font-size:21px}
+/* list figures on a phone: the figure and its measure on one line, the lists below them */
+.mv-lt,.mv-lt tbody{display:block}.mv-lt thead{position:absolute;clip-path:inset(50%)}.mv-lt tr{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline;padding:14px;border-bottom:1px solid var(--line2)}.cine .mv-lt td{padding:0;border:0}.mv-lt td:last-child{flex:1 0 100%}}
 .cine .mv-op.mv-nb span.poster,.cs .crumbs .sep{display:none}
 
 /* ==== soft pages: every page that keeps its own layout ====
@@ -424,7 +420,7 @@ html.cine{--bg:#0f0c0b;--bg2:#141010;--card:#1a1513;--raise:#221b18;--line:#2f26
 .soft .hiw>section>*{grid-column:2;min-width:0}.soft .hiw>section>h2{grid-column:1;grid-row:1/span 30}.soft .hiw>section>h2+*{margin-top:0}}
 .soft .pots{grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:28px clamp(24px,2.6vw,44px)}
 .soft :is(.pot,.states>div){padding:16px 0 0;border:0;border-top:1px solid var(--line2);border-radius:0;background:none}
-.soft .pot h4{font:600 19px/1.25 var(--serif)}.soft .pot p{font-size:15px}.soft .pot .dot{display:none}
+.soft .pot h3{font:600 19px/1.25 var(--serif);color:var(--fg);letter-spacing:normal}.soft .pot p{font-size:15px}.soft .pot .dot{display:none}
 .soft .states{gap:22px clamp(24px,2.6vw,44px)}
 .soft .hiw>.masala{margin-inline:var(--bleed);padding:clamp(56px,7vw,112px) max(var(--gutter),calc(50vw - 620px));border:0;border-radius:0;background:linear-gradient(rgba(34,27,24,0),#261914 26% 74%,rgba(34,27,24,0))}
 .soft .hiw>.masala+section{border-top:0}

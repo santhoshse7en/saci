@@ -121,15 +121,15 @@
   };
   const walk = top => {
     const w = $('[data-walk]', top); if (!w || w.dataset.ready) return; w.dataset.ready = '1';
-    const figs = $$('.rl-fig', w), last = figs.length - 1, now = $('.rl-now', top), glow = $('.rl-glow', top), ticks = $$('.rl-scrub a', top), big = $('b', now), ct = $('.ct', now), cap = $('.cap', now), go = $('.go', now), pre = ticks[0].getAttribute('href').replace(/\d+$/, '');
+    const figs = $$('.rl-fig', w), last = figs.length - 1, now = $('.rl-now', top), glow = $('.rl-glow', top), ticks = $$('.rl-scrub a', top), big = $('b', now), cap = $('.cap', now), go = $('.go', now), pre = ticks[0].getAttribute('href').replace(/\d+$/, '');
     let p = 0, to = 0, W = 0, Hh = 0, T = WIDE, shown = -1, raf = 0, t0 = 0, started = false;
     const clamp = v => Math.min(last, Math.max(0, v)), mix = (a, k) => { const i = Math.min(a.length - 2, Math.max(0, Math.floor(k))), f = Math.min(1, Math.max(0, k - i)); return a[i] + (a[i + 1] - a[i]) * f; };
     const paint = () => { const base = T.h[1] * Hh; figs.forEach((f, i) => { const k = i - p + 1, off = k <= 0 || k >= 6; f.style.visibility = off ? 'hidden' : ''; if (off) return;
       const s = mix(T.h, k) / T.h[1], bl = mix(T.b, k); f.style.transform = `translate3d(${(mix(T.x, k) * W - base / 3).toFixed(1)}px,${(mix(T.y, k) * Hh - base).toFixed(1)}px,0) scale(${s.toFixed(4)})`;
       f.style.filter = bl > .05 ? `blur(${(bl / s).toFixed(2)}px)` : ''; f.style.opacity = mix(T.o, k).toFixed(3); f.style.zIndex = String(50 - Math.round(k * 4)); }); };
     // The words and the glow change once a decade is nearer the front than any other.
-    const tell = () => { const i = Math.round(clamp(to)); if (i === shown) return; const f = figs[i], a = $('a', f), c = Number(f.dataset.c), first = shown < 0; shown = i;
-      big.textContent = `${f.dataset.d}s`; ct.textContent = c ? `${films(c)} on record${'now' in f.dataset ? ' so far' : ''}` : 'No films on record'; cap.textContent = a.dataset.t ? `Poster: ${a.dataset.t} (${a.dataset.y})${a.dataset.i ? `, ${a.dataset.i}` : ''}${'g' in a.dataset ? '. Highest confirmed gross of its year' : ''}` : ''; go.href = `${pre}${f.dataset.d}`;
+    const tell = () => { const i = Math.round(clamp(to)); if (i === shown) return; const f = figs[i], a = $('a', f), first = shown < 0; shown = i;
+      big.textContent = `${f.dataset.d}s`; cap.textContent = a.dataset.t ? `Poster: ${a.dataset.t} (${a.dataset.y})${a.dataset.i ? `, ${a.dataset.i}` : ''}${'g' in a.dataset ? '. Highest confirmed gross of its year' : ''}` : ''; go.href = `${pre}${f.dataset.d}`;
       const im = $('img', f); if (im) glow.style.backgroundImage = `url(${im.getAttribute('src').replace('/w342/', '/w92/')})`;
       figs.forEach((x, j) => { x.classList.toggle('front', j === i); }); ticks.forEach(x => x.dataset.d === f.dataset.d ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'));
       const tick = ticks.find(x => x.dataset.d === f.dataset.d), sc = tick.closest('ol'); if (sc.scrollWidth > sc.clientWidth) sc.scrollTo({ left: tick.offsetLeft - sc.clientWidth / 2 + tick.offsetWidth / 2, behavior: calm() || first ? 'auto' : 'smooth' });

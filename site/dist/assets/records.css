@@ -15,7 +15,7 @@
 .rc-tv{font:700 clamp(28px,2.9vw,44px)/1.05 var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--gold);text-wrap:balance}
 .rc-tt{font:600 clamp(20px,1.9vw,28px)/1.15 var(--serif)}.rc-tm{font-size:var(--fs-sm);line-height:1.45;color:#d3c5b8}
 
-/* highlights */
+/* an industry’s placings */
 .rc-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:0 var(--sp6)}
 .rc-cards li{border-top:1px solid var(--line2)}
 .rc-card{display:flex;gap:var(--sp4);padding:var(--sp4) 0;color:var(--fg)}.rc-card:hover{text-decoration:none}.rc-card:hover .rc-ct{color:var(--gold)}
