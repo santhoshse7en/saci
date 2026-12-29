@@ -119,7 +119,7 @@ ${actions.length ? `<p class="pf-act">${actions.map(([l, h], i) => `<a class="bt
         gross: cmBox['Worldwide gross'] ? cr(cm.box['Worldwide gross'].v) : null, grossDisputed: Object.values(cm?.box ?? {}).some(x => x.st === 'disputed'), verdict: cm?.v ? { ...cm.v, until: fmtDate(cm.v.until) } : null, mult: cm?.mult ?? null, budget: cm?.mult != null ? cr(cm.box.Budget.v) : null },
 
       verdict: cm?.v ? { ...cm.v, until: fmtDate(cm.v.until) } : { status: 'unavailable', reason: 'SACI has not yet sourced a verdict for this film.' },
-      tg: f.tg, ov: f.ov, wk: f.wk, md: f.md, box: cmBox, ev: cmEv, boxNote: cm ? '' : '<p class="small muted mv-ev">SACI has not yet sourced box-office figures for this film.</p>',
+      tg: f.tg, ov: f.ov, wk: f.wk, md: f.md, box: cmBox, held: cm?.held, ev: cmEv, boxNote: cm ? '' : '<p class="small muted mv-ev">SACI has not yet sourced box-office figures for this film.</p>',
       cast: f.cast.map(c => pp(c, castSub(c.c, c.b), 'actors', 'l')), crew, crewSub: f.nc > crew.length ? `Key roles. <a href="https://www.themoviedb.org/movie/${f.id}/cast" rel="nofollow noopener">Full crew of ${num(f.nc)} on TMDB</a>` : '',
       co: f.co.map(c => ({ n: c.n, img: img(c.lg, 'w185'), href: href.company(c.id, null, c.n), sub: 'Production', vf: ok('p', c.id) })),
       details: { 'Release date': fmtDate(f.d), Runtime: f.rt ? `${f.rt} min` : '', Genres: f.g.join(', '), 'Original language': MV.lang(f.l), 'Spoken languages': f.sl.map(MV.lang).join(', '),
